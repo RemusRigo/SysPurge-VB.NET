@@ -116,13 +116,13 @@ Public Class frmApps
    End Sub
 
    '-----------------------------------------------------------------------------------------------
-   ' btnAppsRun: onClick
-   Private Async Sub btnAppsRun_Click(sender As Object, e As EventArgs) Handles btnAppsRun.Click
-      btnAppsRun.Enabled = False
+   ' btnClean: onClick
+   Private Async Sub btnClean_Click(sender As Object, e As EventArgs) Handles btnClean.Click
+      btnClean.Enabled = False
       Try
          Await cl.RunAsync()
       Finally
-         btnAppsRun.Enabled = True
+         btnClean.Enabled = True
       End Try
    End Sub
 

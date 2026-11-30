@@ -23,77 +23,75 @@ Partial Class frmFS
    <System.Diagnostics.DebuggerStepThrough()>
    Private Sub InitializeComponent()
       Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(frmFS))
-        Me.lvFS = New SPListView()
-        Me.tsFS = New System.Windows.Forms.ToolStrip()
-        Me.tsFS_btnRun = New System.Windows.Forms.ToolStripButton()
-        Me.StatusStrip1 = New System.Windows.Forms.StatusStrip()
-        Me.tsFS.SuspendLayout()
-        Me.SuspendLayout()
-        '
-        'lvFS
-        '
-        Me.lvFS.Anchor = CType((((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Bottom) _
-            Or System.Windows.Forms.AnchorStyles.Left) _
-            Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
-        Me.lvFS.CheckBoxes = True
-        Me.lvFS.FullRowSelect = True
-        Me.lvFS.HideSelection = False
-        Me.lvFS.Location = New System.Drawing.Point(0, 24)
-        Me.lvFS.Name = "lvFS"
-        Me.lvFS.OwnerDraw = True
-        Me.lvFS.Size = New System.Drawing.Size(692, 275)
-        Me.lvFS.TabIndex = 0
-        Me.lvFS.UseCompatibleStateImageBehavior = False
-        Me.lvFS.View = System.Windows.Forms.View.Details
-        '
-        'tsFS
-        '
-        Me.tsFS.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.tsFS_btnRun})
-        Me.tsFS.Location = New System.Drawing.Point(0, 0)
-        Me.tsFS.Name = "tsFS"
-        Me.tsFS.Size = New System.Drawing.Size(693, 25)
-        Me.tsFS.TabIndex = 1
-        Me.tsFS.Text = "ToolStrip1"
-        '
-        'tsFS_btnRun
-        '
-        Me.tsFS_btnRun.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image
-        Me.tsFS_btnRun.Image = CType(resources.GetObject("tsFS_btnRun.Image"), System.Drawing.Image)
-        Me.tsFS_btnRun.ImageTransparentColor = System.Drawing.Color.Magenta
-        Me.tsFS_btnRun.Name = "tsFS_btnRun"
-        Me.tsFS_btnRun.Size = New System.Drawing.Size(23, 22)
-        Me.tsFS_btnRun.Text = "ToolStripButton1"
-        '
-        'StatusStrip1
-        '
-        Me.StatusStrip1.Location = New System.Drawing.Point(0, 299)
-        Me.StatusStrip1.Name = "StatusStrip1"
-        Me.StatusStrip1.Padding = New System.Windows.Forms.Padding(1, 0, 12, 0)
-        Me.StatusStrip1.Size = New System.Drawing.Size(693, 22)
-        Me.StatusStrip1.TabIndex = 2
-        Me.StatusStrip1.Text = "StatusStrip1"
-        '
-        'frmFS
-        '
-        Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
-        Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(693, 321)
-        Me.Controls.Add(Me.StatusStrip1)
-        Me.Controls.Add(Me.tsFS)
-        Me.Controls.Add(Me.lvFS)
-        Me.Icon = CType(resources.GetObject("$this.Icon"), System.Drawing.Icon)
-        Me.Name = "frmFS"
-        Me.Text = "SysPurge"
-        Me.tsFS.ResumeLayout(False)
-        Me.tsFS.PerformLayout()
-        Me.ResumeLayout(False)
-        Me.PerformLayout()
+      lvFS = New SPListView()
+      pnlBottom = New Panel()
+      lblCounter = New Label()
+      btnClean = New Button()
+      pnlBottom.SuspendLayout()
+      SuspendLayout()
+      ' 
+      ' lvFS
+      ' 
+      lvFS.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right
+      lvFS.CheckBoxes = True
+      lvFS.FullRowSelect = True
+      lvFS.Location = New Point(0, 0)
+      lvFS.Margin = New Padding(4, 3, 4, 3)
+      lvFS.Name = "lvFS"
+      lvFS.OwnerDraw = True
+      lvFS.Size = New Size(807, 328)
+      lvFS.TabIndex = 0
+      lvFS.UseCompatibleStateImageBehavior = False
+      lvFS.View = View.Details
+      ' 
+      ' pnlBottom
+      ' 
+      pnlBottom.Controls.Add(lblCounter)
+      pnlBottom.Controls.Add(btnClean)
+      pnlBottom.Dock = DockStyle.Bottom
+      pnlBottom.Location = New Point(0, 333)
+      pnlBottom.Name = "pnlBottom"
+      pnlBottom.Size = New Size(808, 37)
+      pnlBottom.TabIndex = 2
+      ' 
+      ' lblCounter
+      ' 
+      lblCounter.AutoSize = True
+      lblCounter.Location = New Point(3, 19)
+      lblCounter.Name = "lblCounter"
+      lblCounter.Size = New Size(116, 15)
+      lblCounter.TabIndex = 1
+      lblCounter.Text = "N items * M selected"
+      ' 
+      ' btnClean
+      ' 
+      btnClean.Location = New Point(694, 11)
+      btnClean.Name = "btnClean"
+      btnClean.Size = New Size(111, 23)
+      btnClean.TabIndex = 0
+      btnClean.Text = "Clean selected"
+      btnClean.UseVisualStyleBackColor = True
+      ' 
+      ' frmFS
+      ' 
+      AutoScaleDimensions = New SizeF(7F, 15F)
+      AutoScaleMode = AutoScaleMode.Font
+      ClientSize = New Size(808, 370)
+      Controls.Add(pnlBottom)
+      Controls.Add(lvFS)
+      Icon = CType(resources.GetObject("$this.Icon"), Icon)
+      Margin = New Padding(4, 3, 4, 3)
+      Name = "frmFS"
+      Text = "SysPurge"
+      pnlBottom.ResumeLayout(False)
+      pnlBottom.PerformLayout()
+      ResumeLayout(False)
 
-    End Sub
+   End Sub
 
-    Friend WithEvents lvFS As SPListView
-    Friend WithEvents tsFS As ToolStrip
-    Friend WithEvents tsFS_btnRun As ToolStripButton
-   Friend WithEvents StatusStrip1 As StatusStrip
+   Friend WithEvents lvFS As SPListView
+   Friend WithEvents pnlBottom As Panel
+   Friend WithEvents lblCounter As Label
+   Friend WithEvents btnClean As Button
 
 End Class

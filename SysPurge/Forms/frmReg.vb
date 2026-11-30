@@ -46,13 +46,13 @@ Public Class frmReg
    End Sub
 
    '-----------------------------------------------------------------------------------------------
-   ' btnRegRun: onClick
-   Private Async Sub btnRegRun_Click(sender As Object, e As EventArgs) Handles btnRegRun.Click
-      btnRegRun.Enabled = False
+   ' btnClean: onClick
+   Private Async Sub btnClean_Click(sender As Object, e As EventArgs) Handles btnClean.Click
+      btnClean.Enabled = False
       Try
          Await cl.RunAsync()
       Finally
-         btnRegRun.Enabled = True
+         btnClean.Enabled = True
       End Try
    End Sub
 

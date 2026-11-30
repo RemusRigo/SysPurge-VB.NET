@@ -165,6 +165,10 @@ Namespace API
       Public Function OpenDesktop(name As String, flags As Integer, inherit As Boolean, access As UInteger) As IntPtr
       End Function
 
+      <DllImport("user32.dll")>
+      Public Function RedrawWindow(hWnd As IntPtr, rect As IntPtr, rgn As IntPtr, flags As Integer) As Boolean
+      End Function
+
       <DllImport("user32.dll", SetLastError:=True, CharSet:=CharSet.Auto)>
       Public Function ReleaseDC(hwnd As IntPtr, hDC As IntPtr) As Integer
       End Function

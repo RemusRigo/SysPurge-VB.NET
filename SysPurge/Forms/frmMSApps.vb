@@ -147,13 +147,13 @@ Public Class frmMSApps
    End Sub
 
    '-----------------------------------------------------------------------------------------------
-   ' btnMSAppsRun: onClick
-   Private Async Sub btnMSAppsRun_Click(sender As Object, e As EventArgs) Handles btnMSAppsRun.Click
-      btnMSAppsRun.Enabled = False
+   ' btnClean: onClick
+   Private Async Sub btnClean_Click(sender As Object, e As EventArgs) Handles btnClean.Click
+      btnClean.Enabled = False
       Try
          Await cl.RunAsync()
       Finally
-         btnMSAppsRun.Enabled = True
+         btnClean.Enabled = True
       End Try
    End Sub
 

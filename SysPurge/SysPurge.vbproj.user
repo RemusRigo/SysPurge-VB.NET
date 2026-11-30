@@ -19,5 +19,17 @@
     <Compile Update="Forms\frmSysPurge.vb">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Update="Theme\CardPanel.vb">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Theme\DarkDialog.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Theme\IconTitle.vb">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Theme\SideNav.vb">
+      <SubType>Component</SubType>
+    </Compile>
   </ItemGroup>
 </Project>

@@ -51,20 +51,31 @@ See the [User's Guide](Users%20Guide.md) for downloads, runtimes, installation a
 
 ## 🛠️ Statistics
 
-![VB.NET](https://img.shields.io/badge/Language-VB.NET-blue)
+![Lang](https://img.shields.io/badge/Language-VB.NET-blue)
+<br>
 ![API](https://img.shields.io/badge/API-AdvAPI32-lightblue)
 ![API](https://img.shields.io/badge/API-User32-lightblue)
+<br>
 ![Runtime](https://img.shields.io/badge/Runtime-.NET%208.0-lightblue)
 ![Runtime](https://img.shields.io/badge/Runtime-.NET%2010.0-lightblue)
-![VS](https://img.shields.io/badge/IDE-Visual%20Studio-purple)
+<br>
+![IDE](https://img.shields.io/badge/IDE-Visual%20Studio-purple)
 <br>
 ![status](https://img.shields.io/badge/status-in%20progress-orange) 
-![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/RemusRigo/SysPurge-VB.NET/total)
+<br>
+![Downloads](https://img.shields.io/github/downloads/RemusRigo/SysPurge-VB.NET/total)
 
 
 
 ## 🗺️ Roadmap
 
+* 2026-11-30: Fix: Clean: When working with services: if process is running add it to a list so it can be started after the clean, else is ignored (already stopped)
+* 2026-11-30: Fix: If user exits app, show a dialog box with two buttons:
+  * 1. Stop/Exit: stop current clean if running and exit
+  * 2. Resume: continue clean
+* 2026-11-30: Mod: Testing/modifying new UI
+* 2026-11-30: Add: New icon
+* 2026-11-29: Add: Start to implement new UI
 * 2026-11-21: Add: Context Menu for ListView to Check/Uncheck all and load Defaults
 * 2026-11-20: Add: Clear Recycle Bin
 * 2026-11-20: Add: Implement new class for building items and running actions

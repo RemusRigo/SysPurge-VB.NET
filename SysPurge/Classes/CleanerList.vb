@@ -53,6 +53,41 @@ Friend Class CleanerList
    Private grp As ListViewGroup
    Private sizeCts As CancellationTokenSource
 
+   ' Running clean: stop signal + the background work (both Nothing when idle)
+   Private runCts As CancellationTokenSource
+   Private runTask As Task
+
+   ' Every list with a clean in progress (UI thread only), so the main form can stop them on exit
+   Private Shared ReadOnly running As New HashSet(Of CleanerList)
+
+   Public ReadOnly Property IsRunning As Boolean
+      Get
+         Return runTask IsNot Nothing
+      End Get
+   End Property
+
+   ''' <summary>True while any page is cleaning.</summary>
+   Public Shared ReadOnly Property AnyRunning As Boolean
+      Get
+         Return running.Count > 0
+      End Get
+   End Property
+
+   ''' <summary>
+   ''' Asks every running clean to stop at the next safe point (between files / rows).
+   ''' The row being cleaned still runs its AfterClean (e.g. restarts Windows Update services).
+   ''' </summary>
+   Public Shared Sub StopAll()
+      For Each c In running
+         c.runCts?.Cancel()
+      Next
+   End Sub
+
+   ''' <summary>Completes when every running clean has finished or stopped.</summary>
+   Public Shared Function WhenAllStopped() As Task
+      Return Task.WhenAll(running.Select(Function(c) c.runTask).Where(Function(t) t IsNot Nothing).ToArray())
+   End Function
+
    '-----------------------------------------------------------------------------------------------
    ' Configures the ListView: call once from the form's Load
    Public Sub New(listView As ListView, logger As Logger)
@@ -64,8 +99,8 @@ Friend Class CleanerList
       lv.CheckBoxes = True
       lv.OwnerDraw = True
 
-      ' Fill the space between the ToolStrip and the StatusStrip.
-      ' BringToFront = docked last, so the strips take their space first.
+      ' Fill the space above the bottom action bar (pnlBottom).
+      ' BringToFront = docked last, so the bar takes its space first.
       lv.Dock = DockStyle.Fill
       lv.BringToFront()
 
@@ -209,6 +244,8 @@ Friend Class CleanerList
    '-----------------------------------------------------------------------------------------------
    ' Run: cleans the checked rows on a background thread, then refreshes the Size column
    Public Async Function RunAsync() As Task
+      If IsRunning Then Return
+
       ' Gather the items on the UI thread (in ListView order)
       Dim work As New List(Of KeyValuePair(Of ListViewItem, CleanAction))()
       For Each item As ListViewItem In lv.Items
@@ -221,20 +258,35 @@ Friend Class CleanerList
       ' Stop the size scan so it doesn't compete with the delete for the disk
       CancelSizeScan()
 
+      runCts = New CancellationTokenSource()
+      Dim token As CancellationToken = runCts.Token
+      runTask = Task.Run(Sub() ProcessActions(work, token))
+      running.Add(Me)
       Try
-         Await Task.Run(Sub() ProcessActions(work))
+         Await runTask
       Catch ex As Exception
          log.Msg.Error($"Cleanup failed: {ex.Message}")
+      Finally
+         running.Remove(Me)
+         runTask = Nothing
+         runCts.Dispose()
+         runCts = Nothing
       End Try
 
       ' Refresh the Size column with what is left
       StartSizeScan()
    End Function
 
-   Private Sub ProcessActions(work As List(Of KeyValuePair(Of ListViewItem, CleanAction)))
+   Private Sub ProcessActions(work As List(Of KeyValuePair(Of ListViewItem, CleanAction)), token As CancellationToken)
       For Each kv In work
          Dim item As ListViewItem = kv.Key
          Dim act As CleanAction = kv.Value
+
+         ' Stop requested: don't start another row
+         If token.IsCancellationRequested Then
+            log.Msg.Info("Clean stopped by the user")
+            Return
+         End If
 
          log.Msg.Info($"Clean: {act.Group}: {act.Name}")
          Try
@@ -245,7 +297,7 @@ Friend Class CleanerList
             ElseIf act.Reg IsNot Nothing Then
                TaskCleanRegValues(lv, item, act.Reg.Root, act.Reg.KeyPath, act.Reg.IncludeDefault)
             Else
-               TaskCleanTargets(lv, item, act.Targets)
+               TaskCleanTargets(lv, item, act.Targets, token)
             End If
          Catch ex As Exception
             log.Msg.Warning($"{act.Name}: {ex.Message}")
@@ -367,7 +419,7 @@ Friend Class CleanerList
       Dim progress As Integer = If(TypeOf e.Item.Tag Is Integer, CInt(e.Item.Tag), 0)
       Dim g = e.Graphics
 
-      Using bg As New SolidBrush(SystemColors.Window)
+      Using bg As New SolidBrush(lv.BackColor)         ' follows the list's colours (dark UI)
          g.FillRectangle(bg, rect)
       End Using
 
@@ -381,14 +433,22 @@ Friend Class CleanerList
          End Using
       End If
 
-      Using pen As New Pen(ColorTranslator.FromWin32(COLOR_BORDER))
+      Using pen As New Pen(If(lv.BackColor.GetBrightness() < 0.5F, Color.FromArgb(64, 64, 64), ColorTranslator.FromWin32(COLOR_BORDER)))
          g.DrawRectangle(pen, rect)
       End Using
 
       If progress > 0 Then
-         TextRenderer.DrawText(g, progress.ToString() & "%", lv.Font, rect, Color.Black,
-                               TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter)
+         ' smaller text; white on a dark list (readable on the blue and the green fill)
+         If progressFont Is Nothing OrElse progressFont.FontFamily.Name <> lv.Font.FontFamily.Name Then
+            progressFont?.Dispose()
+            progressFont = New Font(lv.Font.FontFamily, Math.Max(6.5F, lv.Font.Size - 1.5F))
+         End If
+         Dim textColor = If(lv.BackColor.GetBrightness() < 0.5F, Color.White, Color.Black)
+         TextRenderer.DrawText(g, progress.ToString() & "%", progressFont, rect, textColor,
+                               TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPadding)
       End If
    End Sub
+
+   Private progressFont As Font
 
 End Class

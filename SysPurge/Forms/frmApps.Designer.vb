@@ -23,74 +23,74 @@ Partial Class frmApps
    <System.Diagnostics.DebuggerStepThrough()>
    Private Sub InitializeComponent()
       Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(frmApps))
-        Me.lvApps = New SPListView()
-        Me.tsApps = New System.Windows.Forms.ToolStrip()
-        Me.btnAppsRun = New System.Windows.Forms.ToolStripButton()
-        Me.StatusStrip1 = New System.Windows.Forms.StatusStrip()
-        Me.tsApps.SuspendLayout()
-        Me.SuspendLayout()
-        '
-        'lvApps
-        '
-        Me.lvApps.CheckBoxes = True
-        Me.lvApps.FullRowSelect = True
-        Me.lvApps.HideSelection = False
-        Me.lvApps.Location = New System.Drawing.Point(0, 24)
-        Me.lvApps.Name = "lvApps"
-        Me.lvApps.OwnerDraw = True
-        Me.lvApps.Size = New System.Drawing.Size(692, 275)
-        Me.lvApps.TabIndex = 0
-        Me.lvApps.UseCompatibleStateImageBehavior = False
-        Me.lvApps.View = System.Windows.Forms.View.Details
-        '
-        'tsApps
-        '
-        Me.tsApps.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.btnAppsRun})
-        Me.tsApps.Location = New System.Drawing.Point(0, 0)
-        Me.tsApps.Name = "tsApps"
-        Me.tsApps.Size = New System.Drawing.Size(693, 25)
-        Me.tsApps.TabIndex = 1
-        Me.tsApps.Text = "ToolStrip1"
-        '
-        'btnAppsRun
-        '
-        Me.btnAppsRun.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image
-        Me.btnAppsRun.Image = CType(resources.GetObject("btnAppsRun.Image"), System.Drawing.Image)
-        Me.btnAppsRun.ImageTransparentColor = System.Drawing.Color.Magenta
-        Me.btnAppsRun.Name = "btnAppsRun"
-        Me.btnAppsRun.Size = New System.Drawing.Size(23, 22)
-        Me.btnAppsRun.Text = "ToolStripButton1"
-        '
-        'StatusStrip1
-        '
-        Me.StatusStrip1.Location = New System.Drawing.Point(0, 299)
-        Me.StatusStrip1.Name = "StatusStrip1"
-        Me.StatusStrip1.Padding = New System.Windows.Forms.Padding(1, 0, 12, 0)
-        Me.StatusStrip1.Size = New System.Drawing.Size(693, 22)
-        Me.StatusStrip1.TabIndex = 2
-        Me.StatusStrip1.Text = "StatusStrip1"
-        '
-        'frmApps
-        '
-        Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
-        Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(693, 321)
-        Me.Controls.Add(Me.StatusStrip1)
-        Me.Controls.Add(Me.tsApps)
-        Me.Controls.Add(Me.lvApps)
-        Me.Icon = CType(resources.GetObject("$this.Icon"), System.Drawing.Icon)
-        Me.Name = "frmApps"
-        Me.Text = "SysPurge"
-        Me.tsApps.ResumeLayout(False)
-        Me.tsApps.PerformLayout()
-        Me.ResumeLayout(False)
-        Me.PerformLayout()
+      lvApps = New SPListView()
+      pnlBottom = New Panel()
+      btnClean = New Button()
+      lblCounter = New Label()
+      pnlBottom.SuspendLayout()
+      SuspendLayout()
+      ' 
+      ' lvApps
+      ' 
+      lvApps.CheckBoxes = True
+      lvApps.FullRowSelect = True
+      lvApps.Location = New Point(0, 0)
+      lvApps.Margin = New Padding(4, 3, 4, 3)
+      lvApps.Name = "lvApps"
+      lvApps.OwnerDraw = True
+      lvApps.Size = New Size(807, 330)
+      lvApps.TabIndex = 0
+      lvApps.UseCompatibleStateImageBehavior = False
+      lvApps.View = View.Details
+      ' 
+      ' pnlBottom
+      ' 
+      pnlBottom.Controls.Add(lblCounter)
+      pnlBottom.Controls.Add(btnClean)
+      pnlBottom.Dock = DockStyle.Bottom
+      pnlBottom.Location = New Point(0, 333)
+      pnlBottom.Name = "pnlBottom"
+      pnlBottom.Size = New Size(808, 37)
+      pnlBottom.TabIndex = 1
+      ' 
+      ' btnClean
+      ' 
+      btnClean.Location = New Point(694, 11)
+      btnClean.Name = "btnClean"
+      btnClean.Size = New Size(111, 23)
+      btnClean.TabIndex = 0
+      btnClean.Text = "Clean selected"
+      btnClean.UseVisualStyleBackColor = True
+      ' 
+      ' lblCounter
+      ' 
+      lblCounter.AutoSize = True
+      lblCounter.Location = New Point(3, 19)
+      lblCounter.Name = "lblCounter"
+      lblCounter.Size = New Size(116, 15)
+      lblCounter.TabIndex = 1
+      lblCounter.Text = "N items * M selected"
+      ' 
+      ' frmApps
+      ' 
+      AutoScaleDimensions = New SizeF(7F, 15F)
+      AutoScaleMode = AutoScaleMode.Font
+      ClientSize = New Size(808, 370)
+      Controls.Add(pnlBottom)
+      Controls.Add(lvApps)
+      Icon = CType(resources.GetObject("$this.Icon"), Icon)
+      Margin = New Padding(4, 3, 4, 3)
+      Name = "frmApps"
+      Text = "SysPurge"
+      pnlBottom.ResumeLayout(False)
+      pnlBottom.PerformLayout()
+      ResumeLayout(False)
 
-    End Sub
+   End Sub
 
-    Friend WithEvents lvApps As SPListView
-    Friend WithEvents tsApps As ToolStrip
-    Friend WithEvents btnAppsRun As ToolStripButton
-   Friend WithEvents StatusStrip1 As StatusStrip
+   Friend WithEvents lvApps As SPListView
+   Friend WithEvents pnlBottom As Panel
+   Friend WithEvents btnClean As Button
+   Friend WithEvents lblCounter As Label
 
 End Class

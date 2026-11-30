@@ -79,21 +79,23 @@ Public Class frmFS
 
             ' Windows Update cache
             If IsAppElevated() Then
+               ' Only the services that were running get stopped, and only those are started again
+               Dim stoppedServices As New List(Of String)
                With cl.AddItem("Windows Update cache", False,
                      New CleanTarget(Path.Combine(winDir, "SoftwareDistribution\Download")),
                      New CleanTarget(Path.Combine(winDir, "SoftwareDistribution\DataStore")))
                   .BeforeClean = Sub()
-                                    StopService("wuauserv")
-                                    StopService("bits")
-                                    StopService("cryptsvc")
-                                    StopService("msiserver")
-                                    Thread.Sleep(5000)
+                                    stoppedServices = StopServices("wuauserv", "bits", "cryptsvc", "msiserver")
+                                    If stoppedServices.Count > 0 Then
+                                       log.Msg.Info($"Windows Update cache: stopped {String.Join(", ", stoppedServices)}")
+                                       Thread.Sleep(5000)     ' let the services release their files
+                                    End If
                                  End Sub
                   .AfterClean = Sub()
-                                   StartService("msiserver")
-                                   StartService("cryptsvc")
-                                   StartService("bits")
-                                   StartService("wuauserv")
+                                   If stoppedServices.Count = 0 Then Return
+                                   StartServices(stoppedServices)
+                                   log.Msg.Info($"Windows Update cache: restarted {String.Join(", ", stoppedServices.AsEnumerable().Reverse())}")
+                                   stoppedServices = New List(Of String)
                                 End Sub
                End With
             End If
@@ -110,13 +112,13 @@ Public Class frmFS
    End Sub
 
    '-----------------------------------------------------------------------------------------------
-   ' tsFS_btnRun: onClick
-   Private Async Sub tsFS_btnRun_Click(sender As Object, e As EventArgs) Handles tsFS_btnRun.Click
-      tsFS_btnRun.Enabled = False
+   ' btnClean: onClick
+   Private Async Sub btnClean_Click(sender As Object, e As EventArgs) Handles btnClean.Click
+      btnClean.Enabled = False
       Try
          Await cl.RunAsync()
       Finally
-         tsFS_btnRun.Enabled = True
+         btnClean.Enabled = True
       End Try
    End Sub
 

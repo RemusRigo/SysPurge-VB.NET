@@ -112,11 +112,13 @@ Module Tasks
 
    '-----------------------------------------------------------------------------------------------
    ' Task: Clean Targets - cleans several CleanTargets, keeping one running total of deleted bytes
-   Public Sub TaskCleanTargets(lv As ListView, item As ListViewItem, targets As IEnumerable(Of CleanTarget))
+   Public Sub TaskCleanTargets(lv As ListView, item As ListViewItem, targets As IEnumerable(Of CleanTarget),
+                               Optional token As Threading.CancellationToken = Nothing)
       Dim total As Long = 0
       For Each t As CleanTarget In targets
+         If token.IsCancellationRequested Then Exit For
          If String.IsNullOrEmpty(t.Path) Then Continue For
-         total = TaskCleanFolders(lv, item, {t.Path}, t.Mask, t.Recursive, t.DeleteFolders, t.IncludeParent, total)
+         total = TaskCleanFolders(lv, item, {t.Path}, t.Mask, t.Recursive, t.DeleteFolders, t.IncludeParent, total, token)
       Next
       SetTaskProgressBytes(lv, item, total, 100)
    End Sub
@@ -125,11 +127,13 @@ Module Tasks
    ' SafeEnumerate: Collects files (matching mask) and subfolders under root, skipping folders
    ' that can't be read and junctions/symlinks (avoids loops and escaping into other trees).
    ' Folders are returned parent-before-child, so delete them in reverse order.
-   Private Sub SafeEnumerate(root As String, mask As String, recursive As Boolean, files As List(Of String), dirs As List(Of String))
+   Private Sub SafeEnumerate(root As String, mask As String, recursive As Boolean, files As List(Of String), dirs As List(Of String),
+                             Optional token As Threading.CancellationToken = Nothing)
       Dim pending As New Stack(Of String)
       pending.Push(root)
 
       While pending.Count > 0
+         If token.IsCancellationRequested Then Return
          Dim dir As String = pending.Pop()
 
          Try
@@ -157,7 +161,7 @@ Module Tasks
    ' Task: Clean Folders - returns the running total of deleted bytes (startBytes + this call)
    Public Function TaskCleanFolders(lv As ListView, item As ListViewItem, folderPaths As IEnumerable(Of String), mask As String,
       recursive As Boolean, deleteFolders As Boolean, Optional includeParent As Boolean = False,
-      Optional startBytes As Long = 0) As Long
+      Optional startBytes As Long = 0, Optional token As Threading.CancellationToken = Nothing) As Long
       Dim totalDeletedBytes As Long = startBytes
       Dim lastUpdate As Integer = Environment.TickCount
 
@@ -165,14 +169,16 @@ Module Tasks
       Dim pathsList = folderPaths.ToList()
 
       For Each folderPath As String In pathsList
+         If token.IsCancellationRequested Then Exit For
          If Not Directory.Exists(folderPath) Then Continue For
 
          Dim fileList As New List(Of String)
          Dim dirList As New List(Of String)
-         SafeEnumerate(folderPath, mask, recursive, fileList, dirList)
+         SafeEnumerate(folderPath, mask, recursive, fileList, dirList, token)
          Dim files() As String = fileList.ToArray()
 
          For i = 0 To files.Length - 1
+            If token.IsCancellationRequested Then Exit For
             Try
                Dim fi = New FileInfo(files(i))
                Dim size = fi.Length
@@ -191,6 +197,9 @@ Module Tasks
                lastUpdate = now
             End If
          Next
+
+         ' Stopped: leave the folders alone (they may still hold files that weren't reached)
+         If token.IsCancellationRequested Then Exit For
 
          ' Cleanup folders if requested
          If deleteFolders AndAlso recursive Then

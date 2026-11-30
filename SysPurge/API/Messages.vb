@@ -1,7 +1,7 @@
 ﻿'--------------------------------------------------------------------------------------------------
 ' Messages - Constants for Windows messages
 '   © 2026 Remus Rigo
-'      v1.0 2026-06-11
+'      v1.1 20261130
 '--------------------------------------------------------------------------------------------------
 
 Imports System.Runtime.InteropServices
@@ -11,441 +11,763 @@ Namespace API
 
       '--------------------------------------------------------------------------------------------------
       ' ListView Hit Test codes
-      Public Const LVHT_NOWHERE As Integer = &H1
-      Public Const LVHT_ONITEMICON As Integer = &H2
-      Public Const LVHT_ONITEMLABEL As Integer = &H4
-      Public Const LVHT_ONITEMSTATEICON As Integer = &H8
-      Public Const LVHT_ABOVE As Integer = &H10
-      Public Const LVHT_BELOW As Integer = &H20
-      Public Const LVHT_TOLEFT As Integer = &H40
-      Public Const LVHT_TORIGHT As Integer = &H80
-      Public Const LVHT_ONITEM As Integer = LVHT_ONITEMICON Or LVHT_ONITEMLABEL Or LVHT_ONITEMSTATEICON
+      Public Const LVHT_NOWHERE As Integer = &H1                          ' 1: In the control's client area, but not over an item.
+      Public Const LVHT_ONITEMICON As Integer = &H2                       ' 2: Over an item's icon.
+      Public Const LVHT_ONITEMLABEL As Integer = &H4                      ' 4: Over an item's text.
+      Public Const LVHT_ONITEMSTATEICON As Integer = &H8                  ' 8: Over an item's state image (check box).
+      Public Const LVHT_ABOVE As Integer = &H8                            ' 8: Above the control's client area.
+      Public Const LVHT_ONITEM As Integer = LVHT_ONITEMICON Or LVHT_ONITEMLABEL Or LVHT_ONITEMSTATEICON ' 14: Over any part of an item (icon, text or state image).
+      Public Const LVHT_BELOW As Integer = &H10                           ' 16: Below the control's client area.
+      Public Const LVHT_TORIGHT As Integer = &H20                         ' 32: To the right of the control's client area.
+      Public Const LVHT_TOLEFT As Integer = &H40                          ' 64: To the left of the control's client area.
+      Public Const LVHT_EX_GROUP_STATEICON As Integer = &H1000000         ' 16777216: Over a group's state icon.
+      Public Const LVHT_EX_GROUP_SUBSETLINK As Integer = &H2000000        ' 33554432: Over a group's subset link.
+      Public Const LVHT_EX_ONCONTENTS As Integer = &H4000000              ' 67108864: Over the item's contents (icon or text), not the empty space around them.
+      Public Const LVHT_EX_FOOTER As Integer = &H8000000                  ' 134217728: Over the footer.
+      Public Const LVHT_EX_GROUP_HEADER As Integer = &H10000000           ' 268435456: Over a group header.
+      Public Const LVHT_EX_GROUP_FOOTER As Integer = &H20000000           ' 536870912: Over a group footer.
+      Public Const LVHT_EX_GROUP_COLLAPSE As Integer = &H40000000         ' 1073741824: Over a group's collapse/expand button.
+      Public Const LVHT_EX_GROUP_BACKGROUND As Integer = &H80000000       ' -2147483648: Over a group's background.
+      Public Const LVHT_EX_GROUP As Integer = LVHT_EX_GROUP_BACKGROUND Or LVHT_EX_GROUP_COLLAPSE Or LVHT_EX_GROUP_FOOTER Or LVHT_EX_GROUP_HEADER Or LVHT_EX_GROUP_STATEICON Or LVHT_EX_GROUP_SUBSETLINK ' -218103808: Anywhere on a group (all LVHT_EX_GROUP_* flags).
 
       '--------------------------------------------------------------------------------------------------
       ' ListView Item Rect
-      Public Const LVIR_BOUNDS As Integer = 0
-      Public Const LVIR_ICON As Integer = 1
-      Public Const LVIR_LABEL As Integer = 2
-      Public Const LVIR_SELECTBOUNDS As Integer = 3
+      Public Const LVIR_BOUNDS As Integer = &H0                           ' 0: Bounding rectangle of the whole item (icon and label).
+      Public Const LVIR_ICON As Integer = &H1                             ' 1: Bounding rectangle of the icon or small icon.
+      Public Const LVIR_LABEL As Integer = &H2                            ' 2: Bounding rectangle of the item text.
+      Public Const LVIR_SELECTBOUNDS As Integer = &H3                     ' 3: Union of the icon and label rectangles, excluding columns in report view.
 
       '--------------------------------------------------------------------------------------------------
       ' ListView Item Flag
-      Public Const LVIF_TEXT As Integer = &H1
-      Public Const LVIF_IMAGE As Integer = &H2
-      Public Const LVIF_PARAM As Integer = &H4
-      Public Const LVIF_STATE As Integer = &H8
-      Public Const LVIF_INDENT As Integer = &H10
-      Public Const LVIF_GROUPID As Integer = &H100
-      Public Const LVIF_COLUMNS As Integer = &H200
-      Public Const LVIF_NORECOMPUTE As Integer = &H800
+      Public Const LVIF_TEXT As Integer = &H1                             ' 1: The pszText member is valid.
+      Public Const LVIF_IMAGE As Integer = &H2                            ' 2: The iImage member is valid.
+      Public Const LVIF_PARAM As Integer = &H4                            ' 4: The lParam member is valid.
+      Public Const LVIF_STATE As Integer = &H8                            ' 8: The state member is valid.
+      Public Const LVIF_INDENT As Integer = &H10                          ' 16: The iIndent member is valid.
+      Public Const LVIF_GROUPID As Integer = &H100                        ' 256: The iGroupId member is valid.
+      Public Const LVIF_COLUMNS As Integer = &H200                        ' 512: The cColumns member is valid.
+      Public Const LVIF_NORECOMPUTE As Integer = &H800                    ' 2048: Do not ask for the item text with LVN_GETDISPINFO.
+      Public Const LVIF_DI_SETITEM As Integer = &H1000                    ' 4096: LVN_GETDISPINFO: store the returned data and do not ask for it again.
+      Public Const LVIF_COLFMT As Integer = &H10000                       ' 65536: The piColFmt member is valid (tile view column formats).
 
       '--------------------------------------------------------------------------------------------------
       ' ListView Item State
-      Public Const LVIS_FOCUSED As Integer = &H1
-      Public Const LVIS_SELECTED As Integer = &H2
-      Public Const LVIS_CUT As Integer = &H4
-      Public Const LVIS_DROPHILITED As Integer = &H8
-      Public Const LVIS_OVERLAYMASK As Integer = &HF00
-      Public Const LVIS_STATEIMAGEMASK As Integer = &HF000
+      Public Const LVIS_FOCUSED As Integer = &H1                          ' 1: The item has the focus.
+      Public Const LVIS_SELECTED As Integer = &H2                         ' 2: The item is selected.
+      Public Const LVIS_CUT As Integer = &H4                              ' 4: The item is marked for a cut-and-paste operation.
+      Public Const LVIS_DROPHILITED As Integer = &H8                      ' 8: The item is highlighted as a drag-and-drop target.
+      Public Const LVIS_GLOW As Integer = &H10                            ' 16: The item is glowing (not used).
+      Public Const LVIS_ACTIVATING As Integer = &H20                      ' 32: Not used.
+      Public Const LVIS_OVERLAYMASK As Integer = &HF00                    ' 3840: Mask for the item's overlay image index.
+      Public Const LVIS_STATEIMAGEMASK As Integer = &HF000                ' 61440: Mask for the item's state image index.
 
       '--------------------------------------------------------------------------------------------------
       ' ListView Messages
-      Public Const LVM_FIRST As UInteger = &H1000 ' First
-      Public Const LVM_GETITEMCOUNT As UInteger = &H1004 ' Returns total item count
-      Public Const LVM_GETITEM As UInteger = &H104B ' Gets item attributes
-      Public Const LVM_SETITEM As UInteger = &H104C ' Sets item attributes
-      Public Const LVM_INSERTITEM As UInteger = &H104D ' Inserts a new item
-      Public Const LVM_DELETEITEM As UInteger = &H1008 ' Deletes an item
-      Public Const LVM_DELETEALLITEMS As UInteger = &H1009 ' Deletes all items
-      Public Const LVM_GETITEMRECT As UInteger = &H100E ' Gets item bounding rect
-      Public Const LVM_GETNEXTITEM As UInteger = &H100C ' Finds next item matching flags
-      Public Const LVM_HITTEST As UInteger = &H1012 ' Tests which item is at a point
-      Public Const LVM_ENSUREVISIBLE As UInteger = &H1013 ' Scrolls item into view
-      Public Const LVM_SCROLL As UInteger = &H1014 ' Scrolls the list
-      Public Const LVM_REDRAWITEMS As UInteger = &H1015 ' Invalidates a range of items
-      Public Const LVM_ARRANGE As UInteger = &H1016 ' Arranges icons
-      Public Const LVM_GETEDITCONTROL As UInteger = &H1018 ' Gets the label-edit control
-      Public Const LVM_DELETECOLUMN As UInteger = &H101C ' Deletes a column
-      Public Const LVM_GETCOLUMNWIDTH As UInteger = &H101D ' Gets column width
-      Public Const LVM_SETCOLUMNWIDTH As UInteger = &H101E ' Sets column width
-      Public Const LVM_GETHEADER As UInteger = &H101F ' Gets the header control handle
-      Public Const LVM_GETVIEWRECT As UInteger = &H1022 ' Gets the bounding rect of all items
-      Public Const LVM_GETITEMSTATE As UInteger = &H102C ' Gets item state bits
-      Public Const LVM_SETITEMSTATE As UInteger = &H102B ' Sets item state bits
-      Public Const LVM_SETEXTENDEDLISTVIEWSTYLE As UInteger = &H1036 ' Sets extended styles
-      Public Const LVM_GETEXTENDEDLISTVIEWSTYLE As UInteger = &H1037 ' Gets extended styles
-      Public Const LVM_GETSUBITEMRECT As UInteger = &H1038 ' Gets subitem bounding rect
-      Public Const LVM_GETSELECTEDCOUNT As UInteger = &H1032 ' Returns selected item count
-      Public Const LVM_GETCOLUMN As UInteger = &H105F ' Gets column attributes
-      Public Const LVM_SETCOLUMN As UInteger = &H1060 ' Sets column attributes
-      Public Const LVM_INSERTCOLUMN As UInteger = &H1061 ' Inserts a column
-      Public Const LVM_GETITEMTEXT As UInteger = &H1073 ' Gets item/subitem text
-      Public Const LVM_SETITEMTEXT As UInteger = &H1074 ' Sets item/subitem text
-      Public Const LVM_EDITLABEL As UInteger = &H1076 ' Starts in-place label editing
+      Public Const LVM_FIRST As UInteger = &H1000                         ' 4096: First ListView message (base value)
+      Public Const LVM_GETBKCOLOR As UInteger = &H1000                    ' 4096: Gets the background color
+      Public Const LVM_SETBKCOLOR As UInteger = &H1001                    ' 4097: Sets the background color
+      Public Const LVM_GETIMAGELIST As UInteger = &H1002                  ' 4098: Gets an image list handle
+      Public Const LVM_SETIMAGELIST As UInteger = &H1003                  ' 4099: Assigns an image list
+      Public Const LVM_GETITEMCOUNT As UInteger = &H1004                  ' 4100: Returns total item count
+      Public Const LVM_DELETEITEM As UInteger = &H1008                    ' 4104: Deletes an item
+      Public Const LVM_DELETEALLITEMS As UInteger = &H1009                ' 4105: Deletes all items
+      Public Const LVM_GETCALLBACKMASK As UInteger = &H100A               ' 4106: Gets the callback mask (states the application stores)
+      Public Const LVM_SETCALLBACKMASK As UInteger = &H100B               ' 4107: Sets the callback mask
+      Public Const LVM_GETNEXTITEM As UInteger = &H100C                   ' 4108: Finds next item matching flags
+      Public Const LVM_GETITEMRECT As UInteger = &H100E                   ' 4110: Gets item bounding rect
+      Public Const LVM_SETITEMPOSITION As UInteger = &H100F               ' 4111: Moves an item to a position (icon views)
+      Public Const LVM_GETITEMPOSITION As UInteger = &H1010               ' 4112: Gets an item's position
+      Public Const LVM_HITTEST As UInteger = &H1012                       ' 4114: Tests which item is at a point
+      Public Const LVM_ENSUREVISIBLE As UInteger = &H1013                 ' 4115: Scrolls item into view
+      Public Const LVM_SCROLL As UInteger = &H1014                        ' 4116: Scrolls the list
+      Public Const LVM_REDRAWITEMS As UInteger = &H1015                   ' 4117: Invalidates a range of items
+      Public Const LVM_ARRANGE As UInteger = &H1016                       ' 4118: Arranges icons
+      Public Const LVM_GETEDITCONTROL As UInteger = &H1018                ' 4120: Gets the label-edit control
+      Public Const LVM_DELETECOLUMN As UInteger = &H101C                  ' 4124: Deletes a column
+      Public Const LVM_GETCOLUMNWIDTH As UInteger = &H101D                ' 4125: Gets column width
+      Public Const LVM_SETCOLUMNWIDTH As UInteger = &H101E                ' 4126: Sets column width
+      Public Const LVM_GETHEADER As UInteger = &H101F                     ' 4127: Gets the header control handle
+      Public Const LVM_CREATEDRAGIMAGE As UInteger = &H1021               ' 4129: Creates a drag image for an item
+      Public Const LVM_GETVIEWRECT As UInteger = &H1022                   ' 4130: Gets the bounding rect of all items
+      Public Const LVM_GETTEXTCOLOR As UInteger = &H1023                  ' 4131: Gets the text color
+      Public Const LVM_SETTEXTCOLOR As UInteger = &H1024                  ' 4132: Sets the text color
+      Public Const LVM_GETTEXTBKCOLOR As UInteger = &H1025                ' 4133: Gets the text background color
+      Public Const LVM_SETTEXTBKCOLOR As UInteger = &H1026                ' 4134: Sets the text background color
+      Public Const LVM_GETTOPINDEX As UInteger = &H1027                   ' 4135: Gets the index of the topmost visible item
+      Public Const LVM_GETCOUNTPERPAGE As UInteger = &H1028               ' 4136: Number of items that fit in the visible area
+      Public Const LVM_GETORIGIN As UInteger = &H1029                     ' 4137: Gets the current view origin
+      Public Const LVM_UPDATE As UInteger = &H102A                        ' 4138: Updates (rearranges) an item
+      Public Const LVM_SETITEMSTATE As UInteger = &H102B                  ' 4139: Sets item state bits
+      Public Const LVM_GETITEMSTATE As UInteger = &H102C                  ' 4140: Gets item state bits
+      Public Const LVM_SETITEMCOUNT As UInteger = &H102F                  ' 4143: Sets the item count (virtual lists) or preallocates memory
+      Public Const LVM_SORTITEMS As UInteger = &H1030                     ' 4144: Sorts items with a comparison callback (by lParam)
+      Public Const LVM_SETITEMPOSITION32 As UInteger = &H1031             ' 4145: Moves an item to a position (32-bit coordinates)
+      Public Const LVM_GETSELECTEDCOUNT As UInteger = &H1032              ' 4146: Returns selected item count
+      Public Const LVM_GETITEMSPACING As UInteger = &H1033                ' 4147: Gets the spacing between items
+      Public Const LVM_SETICONSPACING As UInteger = &H1035                ' 4149: Sets the spacing between icons
+      Public Const LVM_SETEXTENDEDLISTVIEWSTYLE As UInteger = &H1036      ' 4150: Sets extended styles
+      Public Const LVM_GETEXTENDEDLISTVIEWSTYLE As UInteger = &H1037      ' 4151: Gets extended styles
+      Public Const LVM_GETSUBITEMRECT As UInteger = &H1038                ' 4152: Gets subitem bounding rect
+      Public Const LVM_SUBITEMHITTEST As UInteger = &H1039                ' 4153: Tests which item or sub-item is at a point
+      Public Const LVM_SETCOLUMNORDERARRAY As UInteger = &H103A           ' 4154: Sets the left-to-right column order
+      Public Const LVM_GETCOLUMNORDERARRAY As UInteger = &H103B           ' 4155: Gets the left-to-right column order
+      Public Const LVM_SETHOTITEM As UInteger = &H103C                    ' 4156: Sets the hot item
+      Public Const LVM_GETHOTITEM As UInteger = &H103D                    ' 4157: Gets the hot item
+      Public Const LVM_SETHOTCURSOR As UInteger = &H103E                  ' 4158: Sets the cursor shown over hot items
+      Public Const LVM_GETHOTCURSOR As UInteger = &H103F                  ' 4159: Gets the hot cursor
+      Public Const LVM_APPROXIMATEVIEWRECT As UInteger = &H1040           ' 4160: Estimates the size needed to show a number of items
+      Public Const LVM_SETWORKAREAS As UInteger = &H1041                  ' 4161: Sets the work areas
+      Public Const LVM_GETSELECTIONMARK As UInteger = &H1042              ' 4162: Gets the selection mark (start of a multiple selection)
+      Public Const LVM_SETSELECTIONMARK As UInteger = &H1043              ' 4163: Sets the selection mark
+      Public Const LVM_GETWORKAREAS As UInteger = &H1046                  ' 4166: Gets the work areas
+      Public Const LVM_SETHOVERTIME As UInteger = &H1047                  ' 4167: Sets the hover time before an item is selected
+      Public Const LVM_GETHOVERTIME As UInteger = &H1048                  ' 4168: Gets the hover time
+      Public Const LVM_GETNUMBEROFWORKAREAS As UInteger = &H1049          ' 4169: Gets the number of work areas
+      Public Const LVM_SETTOOLTIPS As UInteger = &H104A                   ' 4170: Sets the tooltip control
+      Public Const LVM_GETITEM As UInteger = &H104B                       ' 4171: Gets item attributes
+      Public Const LVM_SETITEM As UInteger = &H104C                       ' 4172: Sets item attributes
+      Public Const LVM_INSERTITEM As UInteger = &H104D                    ' 4173: Inserts a new item
+      Public Const LVM_GETTOOLTIPS As UInteger = &H104E                   ' 4174: Gets the tooltip control
+      Public Const LVM_SORTITEMSEX As UInteger = &H1051                   ' 4177: Sorts items with a comparison callback (by index)
+      Public Const LVM_FINDITEM As UInteger = &H1053                      ' 4179: Searches for an item
+      Public Const LVM_GETSTRINGWIDTH As UInteger = &H1057                ' 4183: Gets the width a string needs in the control's font
+      Public Const LVM_GETGROUPSTATE As UInteger = &H105C                 ' 4188: Gets a group's state
+      Public Const LVM_GETFOCUSEDGROUP As UInteger = &H105D               ' 4189: Gets the group that has the focus
+      Public Const LVM_GETCOLUMN As UInteger = &H105F                     ' 4191: Gets column attributes
+      Public Const LVM_SETCOLUMN As UInteger = &H1060                     ' 4192: Sets column attributes
+      Public Const LVM_INSERTCOLUMN As UInteger = &H1061                  ' 4193: Inserts a column
+      Public Const LVM_GETGROUPRECT As UInteger = &H1062                  ' 4194: Gets a group's rectangle
+      Public Const LVM_GETITEMTEXT As UInteger = &H1073                   ' 4211: Gets item/subitem text
+      Public Const LVM_SETITEMTEXT As UInteger = &H1074                   ' 4212: Sets item/subitem text
+      Public Const LVM_GETISEARCHSTRING As UInteger = &H1075              ' 4213: Gets the incremental search string
+      Public Const LVM_EDITLABEL As UInteger = &H1076                     ' 4214: Starts in-place label editing
+      Public Const LVM_SETBKIMAGE As UInteger = &H108A                    ' 4234: Sets the background image
+      Public Const LVM_GETBKIMAGE As UInteger = &H108B                    ' 4235: Gets the background image
+      Public Const LVM_SETSELECTEDCOLUMN As UInteger = &H108C             ' 4236: Sets the highlighted (sorted) column
+      Public Const LVM_SETVIEW As UInteger = &H108E                       ' 4238: Sets the view (icon, details, list, tile...)
+      Public Const LVM_GETVIEW As UInteger = &H108F                       ' 4239: Gets the current view
+      Public Const LVM_INSERTGROUP As UInteger = &H1091                   ' 4241: Inserts a group
+      Public Const LVM_SETGROUPINFO As UInteger = &H1093                  ' 4243: Sets group attributes
+      Public Const LVM_GETGROUPINFO As UInteger = &H1095                  ' 4245: Gets group attributes
+      Public Const LVM_REMOVEGROUP As UInteger = &H1096                   ' 4246: Removes a group
+      Public Const LVM_MOVEGROUP As UInteger = &H1097                     ' 4247: Not implemented
+      Public Const LVM_GETGROUPCOUNT As UInteger = &H1098                 ' 4248: Gets the number of groups
+      Public Const LVM_GETGROUPINFOBYINDEX As UInteger = &H1099           ' 4249: Gets group attributes by index
+      Public Const LVM_MOVEITEMTOGROUP As UInteger = &H109A               ' 4250: Not implemented
+      Public Const LVM_SETGROUPMETRICS As UInteger = &H109B               ' 4251: Sets group display metrics
+      Public Const LVM_GETGROUPMETRICS As UInteger = &H109C               ' 4252: Gets group display metrics
+      Public Const LVM_ENABLEGROUPVIEW As UInteger = &H109D               ' 4253: Turns group view on or off
+      Public Const LVM_SORTGROUPS As UInteger = &H109E                    ' 4254: Sorts groups with a comparison callback
+      Public Const LVM_INSERTGROUPSORTED As UInteger = &H109F             ' 4255: Inserts a group into a sorted list of groups
+      Public Const LVM_REMOVEALLGROUPS As UInteger = &H10A0               ' 4256: Removes all groups
+      Public Const LVM_HASGROUP As UInteger = &H10A1                      ' 4257: Checks whether a group exists
+      Public Const LVM_SETTILEVIEWINFO As UInteger = &H10A2               ' 4258: Sets tile view settings
+      Public Const LVM_GETTILEVIEWINFO As UInteger = &H10A3               ' 4259: Gets tile view settings
+      Public Const LVM_SETTILEINFO As UInteger = &H10A4                   ' 4260: Sets an item's tile information
+      Public Const LVM_GETTILEINFO As UInteger = &H10A5                   ' 4261: Gets an item's tile information
+      Public Const LVM_SETINSERTMARK As UInteger = &H10A6                 ' 4262: Sets the insertion point
+      Public Const LVM_GETINSERTMARK As UInteger = &H10A7                 ' 4263: Gets the insertion point
+      Public Const LVM_INSERTMARKHITTEST As UInteger = &H10A8             ' 4264: Finds the insertion point closest to a point
+      Public Const LVM_GETINSERTMARKRECT As UInteger = &H10A9             ' 4265: Gets the insertion point rectangle
+      Public Const LVM_SETINSERTMARKCOLOR As UInteger = &H10AA            ' 4266: Sets the insertion point color
+      Public Const LVM_GETINSERTMARKCOLOR As UInteger = &H10AB            ' 4267: Gets the insertion point color
+      Public Const LVM_SETINFOTIP As UInteger = &H10AD                    ' 4269: Sets tooltip text
+      Public Const LVM_GETSELECTEDCOLUMN As UInteger = &H10AE             ' 4270: Gets the highlighted (sorted) column
+      Public Const LVM_ISGROUPVIEWENABLED As UInteger = &H10AF            ' 4271: Checks whether group view is on
+      Public Const LVM_GETOUTLINECOLOR As UInteger = &H10B0               ' 4272: Gets the border color (LVS_EX_BORDERSELECT)
+      Public Const LVM_SETOUTLINECOLOR As UInteger = &H10B1               ' 4273: Sets the border color (LVS_EX_BORDERSELECT)
+      Public Const LVM_CANCELEDITLABEL As UInteger = &H10B3               ' 4275: Cancels label editing
+      Public Const LVM_MAPINDEXTOID As UInteger = &H10B4                  ' 4276: Maps an item index to a unique ID
+      Public Const LVM_MAPIDTOINDEX As UInteger = &H10B5                  ' 4277: Maps a unique ID to an item index
+      Public Const LVM_ISITEMVISIBLE As UInteger = &H10B6                 ' 4278: Checks whether an item is visible
+      Public Const LVM_GETEMPTYTEXT As UInteger = &H10CC                  ' 4300: Gets the text shown when the list is empty
+      Public Const LVM_GETFOOTERRECT As UInteger = &H10CD                 ' 4301: Gets the footer rectangle
+      Public Const LVM_GETFOOTERINFO As UInteger = &H10CE                 ' 4302: Gets footer information
+      Public Const LVM_GETFOOTERITEMRECT As UInteger = &H10CF             ' 4303: Gets a footer item's rectangle
+      Public Const LVM_GETFOOTERITEM As UInteger = &H10D0                 ' 4304: Gets a footer item
+      Public Const LVM_GETITEMINDEXRECT As UInteger = &H10D1              ' 4305: Gets an item or sub-item rectangle (by LVITEMINDEX)
+      Public Const LVM_SETITEMINDEXSTATE As UInteger = &H10D2             ' 4306: Sets item state (by LVITEMINDEX)
+      Public Const LVM_GETNEXTITEMINDEX As UInteger = &H10D3              ' 4307: Finds the next item matching flags (by LVITEMINDEX)
+      Public Const LVM_SETUNICODEFORMAT As UInteger = &H2005              ' 8197: Sets the Unicode character format flag
+      Public Const LVM_GETUNICODEFORMAT As UInteger = &H2006              ' 8198: Gets the Unicode character format flag
 
       '--------------------------------------------------------------------------------------------------
       ' ListView Notifications
-      Public Const LVN_ITEMCHANGING As Integer = -100 ' Before an item attribute changes
-      Public Const LVN_ITEMCHANGED As Integer = -101 ' After an item attribute changes
-      Public Const LVN_INSERTITEM As Integer = -102 ' An item was inserted
-      Public Const LVN_DELETEITEM As Integer = -103 ' An item was deleted
-      Public Const LVN_DELETEALLITEMS As Integer = -104 ' All items were deleted
-      Public Const LVN_COLUMNCLICK As Integer = -108 ' A column header was clicked
-      Public Const LVN_BEGINDRAG As Integer = -109 ' Left-button drag started
-      Public Const LVN_BEGINRDRAG As Integer = -111 ' Right-button drag started
-      Public Const LVN_ITEMACTIVATE As Integer = -114 ' Item was activated (double-click/Enter)
-      Public Const LVN_ODSTATECHANGED As Integer = -115 ' Range of owner-data items changed state
-      Public Const LVN_HOTTRACK As Integer = -121 ' Mouse moved over an item
-      Public Const LVN_KEYDOWN As Integer = -155 ' Key was pressed
-      Public Const LVN_MARQUEEBEGIN As Integer = -156 ' Rubber-band selection started
-      Public Const LVN_GETDISPINFO As Integer = -177 ' Control needs item text/image (callback)
-      Public Const LVN_SETDISPINFO As Integer = -178 ' Item text was edited (callback)
-      Public Const LVN_ODFINDITEM As Integer = -179 ' Owner-data search requested
-      Public Const LVN_GETINFOTIP As Integer = -158 ' Tooltip text needed
-      Public Const LVN_INCREMENTALSEARCH As Integer = -163 ' Incremental keyboard search started
+      Public Const LVN_FIRST As Integer = &HFFFFFF9C                      ' -100: First ListView notification code
+      Public Const LVN_ITEMCHANGING As Integer = &HFFFFFF9C               ' -100: Before an item attribute changes
+      Public Const LVN_ITEMCHANGED As Integer = &HFFFFFF9B                ' -101: After an item attribute changes
+      Public Const LVN_INSERTITEM As Integer = &HFFFFFF9A                 ' -102: An item was inserted
+      Public Const LVN_DELETEITEM As Integer = &HFFFFFF99                 ' -103: An item was deleted
+      Public Const LVN_DELETEALLITEMS As Integer = &HFFFFFF98             ' -104: All items were deleted
+      Public Const LVN_COLUMNCLICK As Integer = &HFFFFFF94                ' -108: A column header was clicked
+      Public Const LVN_BEGINDRAG As Integer = &HFFFFFF93                  ' -109: Left-button drag started
+      Public Const LVN_BEGINRDRAG As Integer = &HFFFFFF91                 ' -111: Right-button drag started
+      Public Const LVN_ODCACHEHINT As Integer = &HFFFFFF8F                ' -113: Owner-data: cache hint for a range of items
+      Public Const LVN_ITEMACTIVATE As Integer = &HFFFFFF8E               ' -114: Item was activated (double-click/Enter)
+      Public Const LVN_ODSTATECHANGED As Integer = &HFFFFFF8D             ' -115: Range of owner-data items changed state
+      Public Const LVN_HOTTRACK As Integer = &HFFFFFF87                   ' -121: Mouse moved over an item
+      Public Const LVN_KEYDOWN As Integer = &HFFFFFF65                    ' -155: Key was pressed
+      Public Const LVN_MARQUEEBEGIN As Integer = &HFFFFFF64               ' -156: Rubber-band selection started
+      Public Const LVN_GETINFOTIP As Integer = &HFFFFFF62                 ' -158: Tooltip text needed
+      Public Const LVN_INCREMENTALSEARCH As Integer = &HFFFFFF5D          ' -163: Incremental keyboard search started
+      Public Const LVN_COLUMNDROPDOWN As Integer = &HFFFFFF5C             ' -164: A column's drop-down button was clicked
+      Public Const LVN_COLUMNOVERFLOWCLICK As Integer = &HFFFFFF5A        ' -166: The column overflow button was clicked
+      Public Const LVN_BEGINLABELEDIT As Integer = &HFFFFFF51             ' -175: Label editing started
+      Public Const LVN_ENDLABELEDIT As Integer = &HFFFFFF50               ' -176: Label editing ended
+      Public Const LVN_GETDISPINFO As Integer = &HFFFFFF4F                ' -177: Control needs item text/image (callback)
+      Public Const LVN_SETDISPINFO As Integer = &HFFFFFF4E                ' -178: Item text was edited (callback)
+      Public Const LVN_ODFINDITEM As Integer = &HFFFFFF4D                 ' -179: Owner-data search requested
+      Public Const LVN_BEGINSCROLL As Integer = &HFFFFFF4C                ' -180: Scrolling started
+      Public Const LVN_ENDSCROLL As Integer = &HFFFFFF4B                  ' -181: Scrolling ended
+      Public Const LVN_LINKCLICK As Integer = &HFFFFFF48                  ' -184: A link in a group or footer was clicked
+      Public Const LVN_GETEMPTYMARKUP As Integer = &HFFFFFF45             ' -187: Asks for the markup shown when the list is empty
+      Public Const LVN_LAST As Integer = &HFFFFFF39                       ' -199: Last ListView notification code
 
       '--------------------------------------------------------------------------------------------------
       ' ListView Next Item flags
-      Public Const LVNI_ALL As Integer = 0
-      Public Const LVNI_FOCUSED As Integer = 1
-      Public Const LVNI_SELECTED As Integer = 2
-      Public Const LVNI_CUT As Integer = 4
-      Public Const LVNI_DROPHILITED As Integer = 8
-      Public Const LVNI_ABOVE As Integer = 256
-      Public Const LVNI_BELOW As Integer = 512
-      Public Const LVNI_TOLEFT As Integer = 1024
-      Public Const LVNI_TORIGHT As Integer = 2048
+      Public Const LVNI_ALL As Integer = &H0                              ' 0: Search for any item after the start item.
+      Public Const LVNI_FOCUSED As Integer = &H1                          ' 1: The item has the focus.
+      Public Const LVNI_SELECTED As Integer = &H2                         ' 2: The item is selected.
+      Public Const LVNI_CUT As Integer = &H4                              ' 4: The item is marked for a cut-and-paste operation.
+      Public Const LVNI_DROPHILITED As Integer = &H8                      ' 8: The item is highlighted as a drag-and-drop target.
+      Public Const LVNI_STATEMASK As Integer = &HF                        ' 15: Mask for the state flags (FOCUSED, SELECTED, CUT, DROPHILITED).
+      Public Const LVNI_VISIBLEORDER As Integer = &H10                    ' 16: Search in the order the items are displayed.
+      Public Const LVNI_PREVIOUS As Integer = &H20                        ' 32: Search backward.
+      Public Const LVNI_VISIBLEONLY As Integer = &H40                     ' 64: Search only visible items.
+      Public Const LVNI_SAMEGROUPONLY As Integer = &H80                   ' 128: Search only items in the same group.
+      Public Const LVNI_ABOVE As Integer = &H100                          ' 256: Search for an item above the start item.
+      Public Const LVNI_BELOW As Integer = &H200                          ' 512: Search for an item below the start item.
+      Public Const LVNI_TOLEFT As Integer = &H400                         ' 1024: Search for an item to the left of the start item.
+      Public Const LVNI_TORIGHT As Integer = &H800                        ' 2048: Search for an item to the right of the start item.
+      Public Const LVNI_DIRECTIONMASK As Integer = &HF00                  ' 3840: Mask for the direction flags (ABOVE, BELOW, TOLEFT, TORIGHT).
 
       '--------------------------------------------------------------------------------------------------
       ' Extended List-View Styles
-      Public Const LVS_EX_GRIDLINES As Integer = 1 ' Draws grid lines between items and sub-items.
-      Public Const LVS_EX_SUBITEMIMAGES As Integer = 2 ' Allows images to be displayed for sub-items in report view.
-      Public Const LVS_EX_CHECKBOXES As Integer = 4 ' Enables checkboxes next to items in any view.
-      Public Const LVS_EX_TRACKSELECT As Integer = 8 ' Enables hot tracking (items are underlined when the mouse hovers).
-      Public Const LVS_EX_HEADERDRAGDROP As Integer = 16 ' Enables drag-and-drop reordering of columns in report view.
-      Public Const LVS_EX_FULLROWSELECT As Integer = 32 ' Selecting an item highlights the entire row (report view only).
-      Public Const LVS_EX_FLATSB As Integer = 64 ' Obsolete. Enables flat scroll bars.
-      Public Const LVS_EX_REGIONAL As Integer = 128 ' Creates a window region that includes only the pixels drawn for items.
-      Public Const LVS_EX_INFOTIP As Integer = 1024 ' Enables tooltip information for items.
-      Public Const LVS_EX_UNDERLINEHOT As Integer = 2048 ' Underlines hot-tracked items.
-      Public Const LVS_EX_UNDERLINECOLD As Integer = 4096 ' Underlines non-hot-tracked items.
-      Public Const LVS_EX_MULTIWORKAREAS As Integer = 8192 ' Enables multiple work areas in icon view.
-      Public Const LVS_EX_LABELTIP As Integer = 16384 ' Draws tooltips for clipped labels if item text doesn't fit.
-      Public Const LVS_EX_BORDERSELECT As Integer = 32768 ' Draws a border around focused items instead of highlighting.
-      Public Const LVS_EX_DOUBLEBUFFER As Integer = 65536 ' Double-buffers the control to eliminate flickering during redraws.
-      Public Const LVS_EX_HIDELABELS As Integer = 131072 ' Hides labels in icon and small icon view.
-      Public Const LVS_EX_SINGLEROW As Integer = 262144 ' Unused.
-      Public Const LVS_EX_SNAPTOGRID As Integer = 524288 ' Snaps icons to the grid in icon view.
-      Public Const LVS_EX_SIMPLESELECT As Integer = 1048576 ' Simplifies selection (single click activates/selects).
-      Public Const LVS_EX_JUSTIFYCOLUMNS As Integer = 2097152 ' Justifies columns in report view.
-      Public Const LVS_EX_TRANSPARENTBKGND As Integer = 4194304 ' Requires themes. Draws a transparent background.
-      Public Const LVS_EX_TRANSPARENTNOTEBOOK As Integer = 8388608 ' Requires themes. Not commonly used.
-      Public Const LVS_EX_BUSINESSMODELS As Integer = 16777216 ' Applies alternate row colors (light/dark tinting).
-      Public Const LVS_EX_SCALEICONGAP As Integer = 33554432 ' Scales the gap between icons based on DPI.
-      Public Const LVS_EX_COLUMNRUMBLE As Integer = 67108864 ' Internal Windows use.
-      Public Const LVS_EX_HEADERINALLVIEWS As Integer = 33554432 ' Displays the column header in all views, not just report view.
+      Public Const LVS_EX_GRIDLINES As Integer = &H1                      ' 1: Draws grid lines between items and sub-items.
+      Public Const LVS_EX_SUBITEMIMAGES As Integer = &H2                  ' 2: Allows images to be displayed for sub-items in report view.
+      Public Const LVS_EX_CHECKBOXES As Integer = &H4                     ' 4: Enables checkboxes next to items in any view.
+      Public Const LVS_EX_TRACKSELECT As Integer = &H8                    ' 8: Enables hot tracking (items are underlined when the mouse hovers).
+      Public Const LVS_EX_HEADERDRAGDROP As Integer = &H10                ' 16: Enables drag-and-drop reordering of columns in report view.
+      Public Const LVS_EX_FULLROWSELECT As Integer = &H20                 ' 32: Selecting an item highlights the entire row (report view only).
+      Public Const LVS_EX_ONECLICKACTIVATE As Integer = &H40              ' 64: Items are activated with a single click (and hot tracked).
+      Public Const LVS_EX_TWOCLICKACTIVATE As Integer = &H80              ' 128: Items are activated with a double click (and hot tracked).
+      Public Const LVS_EX_FLATSB As Integer = &H100                       ' 256: Obsolete. Enables flat scroll bars.
+      Public Const LVS_EX_REGIONAL As Integer = &H200                     ' 512: Creates a window region that includes only the pixels drawn for items.
+      Public Const LVS_EX_INFOTIP As Integer = &H400                      ' 1024: Enables tooltip information for items.
+      Public Const LVS_EX_UNDERLINEHOT As Integer = &H800                 ' 2048: Underlines hot-tracked items.
+      Public Const LVS_EX_UNDERLINECOLD As Integer = &H1000               ' 4096: Underlines non-hot-tracked items.
+      Public Const LVS_EX_MULTIWORKAREAS As Integer = &H2000              ' 8192: Enables multiple work areas in icon view.
+      Public Const LVS_EX_LABELTIP As Integer = &H4000                    ' 16384: Draws tooltips for clipped labels if item text doesn't fit.
+      Public Const LVS_EX_BORDERSELECT As Integer = &H8000                ' 32768: Draws a border around focused items instead of highlighting.
+      Public Const LVS_EX_DOUBLEBUFFER As Integer = &H10000               ' 65536: Double-buffers the control to eliminate flickering during redraws.
+      Public Const LVS_EX_HIDELABELS As Integer = &H20000                 ' 131072: Hides labels in icon and small icon view.
+      Public Const LVS_EX_SINGLEROW As Integer = &H40000                  ' 262144: Not used.
+      Public Const LVS_EX_SNAPTOGRID As Integer = &H80000                 ' 524288: Snaps icons to the grid in icon view.
+      Public Const LVS_EX_SIMPLESELECT As Integer = &H100000              ' 1048576: Simplifies selection (single click activates/selects).
+      Public Const LVS_EX_JUSTIFYCOLUMNS As Integer = &H200000            ' 2097152: Justifies columns in report view.
+      Public Const LVS_EX_TRANSPARENTBKGND As Integer = &H400000          ' 4194304: Requires themes. Draws a transparent background.
+      Public Const LVS_EX_TRANSPARENTSHADOWTEXT As Integer = &H800000     ' 8388608: Draws text with a shadow on a transparent background.
+      Public Const LVS_EX_AUTOAUTOARRANGE As Integer = &H1000000          ' 16777216: Arranges icons automatically when no item positions are set.
+      Public Const LVS_EX_HEADERINALLVIEWS As Integer = &H2000000         ' 33554432: Displays the column header in all views, not just report view.
+      Public Const LVS_EX_AUTOCHECKSELECT As Integer = &H8000000          ' 134217728: Selecting an item checks it (and unchecks the others).
+      Public Const LVS_EX_AUTOSIZECOLUMNS As Integer = &H10000000         ' 268435456: Resizes columns automatically.
+      Public Const LVS_EX_COLUMNSNAPPOINTS As Integer = &H40000000        ' 1073741824: Columns snap to their minimum width when resized.
+      Public Const LVS_EX_COLUMNOVERFLOW As Integer = &H80000000          ' -2147483648: Shows an overflow button when the columns don't fit.
 
       '--------------------------------------------------------------------------------------------------
       ' Menu Flags
-      Public Const MF_STRING As UInteger = &H0
-      Public Const MF_SEPARATOR As UInteger = &H800
+      Public Const MF_INSERT As UInteger = &H0                            ' 0: Obsolete (ChangeMenu): inserts an item.
+      Public Const MF_BYCOMMAND As UInteger = &H0                         ' 0: The item is identified by its command ID.
+      Public Const MF_ENABLED As UInteger = &H0                           ' 0: The item is enabled.
+      Public Const MF_UNCHECKED As UInteger = &H0                         ' 0: The item is not checked.
+      Public Const MF_STRING As UInteger = &H0                            ' 0: The menu item is a text string.
+      Public Const MF_UNHILITE As UInteger = &H0                          ' 0: Removes highlighting from the item.
+      Public Const MF_GRAYED As UInteger = &H1                            ' 1: The item is disabled and grayed.
+      Public Const MF_DISABLED As UInteger = &H2                          ' 2: The item is disabled (not grayed).
+      Public Const MF_BITMAP As UInteger = &H4                            ' 4: The item is a bitmap.
+      Public Const MF_CHECKED As UInteger = &H8                           ' 8: The item is checked.
+      Public Const MF_POPUP As UInteger = &H10                            ' 16: The item opens a submenu.
+      Public Const MF_MENUBARBREAK As UInteger = &H20                     ' 32: Starts a new column, separated by a vertical line.
+      Public Const MF_MENUBREAK As UInteger = &H40                        ' 64: Starts a new column (no separator line).
+      Public Const MF_CHANGE As UInteger = &H80                           ' 128: Obsolete (ChangeMenu): changes an item.
+      Public Const MF_HILITE As UInteger = &H80                           ' 128: The item is highlighted.
+      Public Const MF_END As UInteger = &H80                              ' 128: Obsolete. Last item in a menu template.
+      Public Const MF_APPEND As UInteger = &H100                          ' 256: Obsolete (ChangeMenu): appends an item.
+      Public Const MF_OWNERDRAW As UInteger = &H100                       ' 256: The item is owner-drawn.
+      Public Const MF_DELETE As UInteger = &H200                          ' 512: Obsolete (ChangeMenu): deletes an item.
+      Public Const MF_USECHECKBITMAPS As UInteger = &H200                 ' 512: Uses custom check-mark bitmaps.
+      Public Const MF_BYPOSITION As UInteger = &H400                      ' 1024: The item is identified by its zero-based position.
+      Public Const MF_SEPARATOR As UInteger = &H800                       ' 2048: The menu item is a horizontal separator line.
+      Public Const MF_REMOVE As UInteger = &H1000                         ' 4096: Obsolete (ChangeMenu): removes an item.
+      Public Const MF_DEFAULT As UInteger = &H1000                        ' 4096: The item is the default item (shown in bold).
+      Public Const MF_SYSMENU As UInteger = &H2000                        ' 8192: The item is in the window (system) menu.
+      Public Const MF_HELP As UInteger = &H4000                           ' 16384: Right-justifies the item (help item) in a menu bar.
+      Public Const MF_RIGHTJUSTIFY As UInteger = &H4000                   ' 16384: Right-justifies the item in a menu bar.
+      Public Const MF_MOUSESELECT As UInteger = &H8000                    ' 32768: The item was selected with the mouse.
 
+      '--------------------------------------------------------------------------------------------------
       ' Screen Metrics
-      Public Const SM_CXSCREEN As Integer = 0
-      Public Const SM_CYSCREEN As Integer = 1
-      Public Const SM_CXVSCROLL As Integer = 2
-      Public Const SM_CYHSCROLL As Integer = 3
-      Public Const SM_CYCAPTION As Integer = 4
-      Public Const SM_CXBORDER As Integer = 5
-      Public Const SM_CYBORDER As Integer = 6
-      Public Const SM_CXFIXEDFRAME As Integer = 7
-      Public Const SM_CYFIXEDFRAME As Integer = 8
-      Public Const SM_CYVSCROLL As Integer = 20
-      Public Const SM_CXHSCROLL As Integer = 21
-      Public Const SM_CMOUSEBUTTONS As Integer = 43
-      Public Const SM_SWAPBUTTON As Integer = 23
-      Public Const SM_MOUSEPRESENT As Integer = 19
-      Public Const SM_SECURE As Integer = 44
-      Public Const SM_SLOWMACHINE As Integer = 73
-      Public Const SM_PENWINDOWS As Integer = 41
-      Public Const SM_CXMIN As Integer = 28
-      Public Const SM_CYMIN As Integer = 29
-      Public Const SM_CXSIZE As Integer = 30
-      Public Const SM_CYSIZE As Integer = 31
-      Public Const SM_CXSIZEFRAME As Integer = 32
-      Public Const SM_CYSIZEFRAME As Integer = 33
-      Public Const SM_CXMINTRACK As Integer = 34
-      Public Const SM_CYMINTRACK As Integer = 35
-      Public Const SM_CXDOUBLECLK As Integer = 36
-      Public Const SM_CYDOUBLECLK As Integer = 37
-      Public Const SM_XVIRTUALSCREEN As Integer = 76
-      Public Const SM_YVIRTUALSCREEN As Integer = 77
-      Public Const SM_CXVIRTUALSCREEN As Integer = 78
-      Public Const SM_CYVIRTUALSCREEN As Integer = 79
-      Public Const SM_CMONITORS As Integer = 80
-      Public Const SM_SAMEDISPLAYFORMAT As Integer = 81
-      Public Const SM_CLEANBOOT As Integer = 67
-      Public Const SM_MENUDROPALIGNMENT As Integer = 40
-      Public Const SM_MIDEASTENABLED As Integer = 42
-      Public Const SM_NETWORK As Integer = 63
-      Public Const SM_SHOWSOUNDS As Integer = 70
-      Public Const SM_DBCSENABLED As Integer = 38
-      Public Const SM_CACABLES As Integer = 82
-      Public Const SM_CHOOSEFONTORINFO As Integer = 83
-      Public Const SM_CXCURSOR As Integer = 13
-      Public Const SM_CYCURSOR As Integer = 14
-      Public Const SM_CXDLGFRAME As Integer = 7
-      Public Const SM_CYDLGFRAME As Integer = 8
-      Public Const SM_CXDRAG As Integer = 68
-      Public Const SM_CYDRAG As Integer = 69
-      Public Const SM_CXEDGE As Integer = 45
-      Public Const SM_CYEDGE As Integer = 46
-      Public Const SM_CXFRAME As Integer = 32
-      Public Const SM_CYFRAME As Integer = 33
-      Public Const SM_CXFULLSCREEN As Integer = 16
-      Public Const SM_CYFULLSCREEN As Integer = 17
-      Public Const SM_CXHKEYBOARD As Integer = 65
-      Public Const SM_CYHKEYBOARD As Integer = 66
-      Public Const SM_CXICON As Integer = 11
-      Public Const SM_CYICON As Integer = 12
-      Public Const SM_CXICONSPACING As Integer = 38
-      Public Const SM_CYICONSPACING As Integer = 39
-      Public Const SM_CXKANJIWINDOW As Integer = 18
-      Public Const SM_CYKANJIWINDOW As Integer = 18
-      Public Const SM_CXMAXIMIZED As Integer = 61
-      Public Const SM_CYMAXIMIZED As Integer = 62
-      Public Const SM_CXMAXTRACK As Integer = 59
-      Public Const SM_CYMAXTRACK As Integer = 60
-      Public Const SM_CXMENUCHECK As Integer = 71
-      Public Const SM_CYMENUCHECK As Integer = 72
-      Public Const SM_CXMENUSIZE As Integer = 54
-      Public Const SM_CYMENUSIZE As Integer = 55
-      Public Const SM_CXMINIMIZED As Integer = 57
-      Public Const SM_CYMINIMIZED As Integer = 58
-      Public Const SM_CXMINSPACING As Integer = 47
-      Public Const SM_CYMINSPACING As Integer = 48
-      Public Const SM_CXSMICON As Integer = 49
-      Public Const SM_CYSMICON As Integer = 50
-      Public Const SM_CXSMSIZE As Integer = 52
-      Public Const SM_CYSMSIZE As Integer = 53
-      Public Const SM_CYSMCAPTION As Integer = 51
-      Public Const SM_CXVIRTUALPC As Integer = 84
-      Public Const SM_CYVIRTUALPC As Integer = 85
-      Public Const SM_REMOTESESSION As Integer = 4096
-      Public Const SM_SHUTTINGDOWN As Integer = 8192
-      Public Const SM_STARTEREQUIV As Integer = 86
-      Public Const SM_TABLETPC As Integer = 86
-      Public Const SM_DIGITIZER As Integer = 94
-      Public Const SM_MAXIMUMTOUCHES As Integer = 95
-      Public Const SM_REMOTECONTROL As Integer = 8193
-      Public Const SM_SYSTEMDOCKED As Integer = 8194
+      Public Const SM_CXSCREEN As Integer = &H0                           ' 0: Width of the primary display, in pixels.
+      Public Const SM_CYSCREEN As Integer = &H1                           ' 1: Height of the primary display, in pixels.
+      Public Const SM_CXVSCROLL As Integer = &H2                          ' 2: Width of a vertical scroll bar.
+      Public Const SM_CYHSCROLL As Integer = &H3                          ' 3: Height of a horizontal scroll bar.
+      Public Const SM_CYCAPTION As Integer = &H4                          ' 4: Height of a caption area.
+      Public Const SM_CXBORDER As Integer = &H5                           ' 5: Width of a window border.
+      Public Const SM_CYBORDER As Integer = &H6                           ' 6: Height of a window border.
+      Public Const SM_CXDLGFRAME As Integer = &H7                         ' 7: Same as SM_CXFIXEDFRAME.
+      Public Const SM_CXFIXEDFRAME As Integer = &H7                       ' 7: Thickness of the horizontal frame of a non-resizable window with a caption.
+      Public Const SM_CYDLGFRAME As Integer = &H8                         ' 8: Same as SM_CYFIXEDFRAME.
+      Public Const SM_CYFIXEDFRAME As Integer = &H8                       ' 8: Thickness of the vertical frame of a non-resizable window with a caption.
+      Public Const SM_CYVTHUMB As Integer = &H9                           ' 9: Height of the thumb box in a vertical scroll bar.
+      Public Const SM_CXHTHUMB As Integer = &HA                           ' 10: Width of the thumb box in a horizontal scroll bar.
+      Public Const SM_CXICON As Integer = &HB                             ' 11: Default width of an icon.
+      Public Const SM_CYICON As Integer = &HC                             ' 12: Default height of an icon.
+      Public Const SM_CXCURSOR As Integer = &HD                           ' 13: Nominal width of a cursor.
+      Public Const SM_CYCURSOR As Integer = &HE                           ' 14: Nominal height of a cursor.
+      Public Const SM_CYMENU As Integer = &HF                             ' 15: Height of a single-line menu bar.
+      Public Const SM_CXFULLSCREEN As Integer = &H10                      ' 16: Width of the client area of a full-screen window on the primary display.
+      Public Const SM_CYFULLSCREEN As Integer = &H11                      ' 17: Height of the client area of a full-screen window on the primary display.
+      Public Const SM_CYKANJIWINDOW As Integer = &H12                     ' 18: Height of the Kanji window at the bottom of the screen (DBCS).
+      Public Const SM_MOUSEPRESENT As Integer = &H13                      ' 19: Nonzero if a mouse is installed.
+      Public Const SM_CYVSCROLL As Integer = &H14                         ' 20: Height of the arrow bitmap on a vertical scroll bar.
+      Public Const SM_CXHSCROLL As Integer = &H15                         ' 21: Width of the arrow bitmap on a horizontal scroll bar.
+      Public Const SM_DEBUG As Integer = &H16                             ' 22: Nonzero if the debug version of User.exe is installed.
+      Public Const SM_SWAPBUTTON As Integer = &H17                        ' 23: Nonzero if the left and right mouse buttons are swapped.
+      Public Const SM_RESERVED1 As Integer = &H18                         ' 24: Reserved.
+      Public Const SM_RESERVED2 As Integer = &H19                         ' 25: Reserved.
+      Public Const SM_RESERVED3 As Integer = &H1A                         ' 26: Reserved.
+      Public Const SM_RESERVED4 As Integer = &H1B                         ' 27: Reserved.
+      Public Const SM_CXMIN As Integer = &H1C                             ' 28: Minimum width of a window.
+      Public Const SM_CYMIN As Integer = &H1D                             ' 29: Minimum height of a window.
+      Public Const SM_CXSIZE As Integer = &H1E                            ' 30: Width of a button in a window caption or title bar.
+      Public Const SM_CYSIZE As Integer = &H1F                            ' 31: Height of a button in a window caption or title bar.
+      Public Const SM_CXFRAME As Integer = &H20                           ' 32: Same as SM_CXSIZEFRAME.
+      Public Const SM_CXSIZEFRAME As Integer = &H20                       ' 32: Thickness of the horizontal sizing border of a resizable window.
+      Public Const SM_CYFRAME As Integer = &H21                           ' 33: Same as SM_CYSIZEFRAME.
+      Public Const SM_CYSIZEFRAME As Integer = &H21                       ' 33: Thickness of the vertical sizing border of a resizable window.
+      Public Const SM_CXMINTRACK As Integer = &H22                        ' 34: Minimum tracking width of a window (when resizing).
+      Public Const SM_CYMINTRACK As Integer = &H23                        ' 35: Minimum tracking height of a window (when resizing).
+      Public Const SM_CXDOUBLECLK As Integer = &H24                       ' 36: Width of the rectangle in which a second click counts as a double-click.
+      Public Const SM_CYDOUBLECLK As Integer = &H25                       ' 37: Height of the rectangle in which a second click counts as a double-click.
+      Public Const SM_CXICONSPACING As Integer = &H26                     ' 38: Width of a grid cell for items in large icon view.
+      Public Const SM_CYICONSPACING As Integer = &H27                     ' 39: Height of a grid cell for items in large icon view.
+      Public Const SM_MENUDROPALIGNMENT As Integer = &H28                 ' 40: Nonzero if drop-down menus are right-aligned with the menu bar item.
+      Public Const SM_PENWINDOWS As Integer = &H29                        ' 41: Nonzero if the Pen extensions are installed.
+      Public Const SM_DBCSENABLED As Integer = &H2A                       ' 42: Nonzero if User32.dll supports DBCS.
+      Public Const SM_CMOUSEBUTTONS As Integer = &H2B                     ' 43: Number of mouse buttons (0 if no mouse).
+      Public Const SM_SECURE As Integer = &H2C                            ' 44: Ignored; always returns 0.
+      Public Const SM_CXEDGE As Integer = &H2D                            ' 45: Width of a 3-D border.
+      Public Const SM_CYEDGE As Integer = &H2E                            ' 46: Height of a 3-D border.
+      Public Const SM_CXMINSPACING As Integer = &H2F                      ' 47: Width of a grid cell for a minimized window.
+      Public Const SM_CYMINSPACING As Integer = &H30                      ' 48: Height of a grid cell for a minimized window.
+      Public Const SM_CXSMICON As Integer = &H31                          ' 49: Recommended width of a small icon.
+      Public Const SM_CYSMICON As Integer = &H32                          ' 50: Recommended height of a small icon.
+      Public Const SM_CYSMCAPTION As Integer = &H33                       ' 51: Height of a small caption.
+      Public Const SM_CXSMSIZE As Integer = &H34                          ' 52: Width of small caption buttons.
+      Public Const SM_CYSMSIZE As Integer = &H35                          ' 53: Height of small caption buttons.
+      Public Const SM_CXMENUSIZE As Integer = &H36                        ' 54: Width of menu bar buttons.
+      Public Const SM_CYMENUSIZE As Integer = &H37                        ' 55: Height of menu bar buttons.
+      Public Const SM_ARRANGE As Integer = &H38                           ' 56: How the system arranges minimized windows.
+      Public Const SM_CXMINIMIZED As Integer = &H39                       ' 57: Width of a minimized window.
+      Public Const SM_CYMINIMIZED As Integer = &H3A                       ' 58: Height of a minimized window.
+      Public Const SM_CXMAXTRACK As Integer = &H3B                        ' 59: Default maximum width of a window that has a caption and sizing borders.
+      Public Const SM_CYMAXTRACK As Integer = &H3C                        ' 60: Default maximum height of a window that has a caption and sizing borders.
+      Public Const SM_CXMAXIMIZED As Integer = &H3D                       ' 61: Default width of a maximized top-level window on the primary display.
+      Public Const SM_CYMAXIMIZED As Integer = &H3E                       ' 62: Default height of a maximized top-level window on the primary display.
+      Public Const SM_NETWORK As Integer = &H3F                           ' 63: Least significant bit is set if a network is present.
+      Public Const SM_CLEANBOOT As Integer = &H43                         ' 67: How the system started: 0 normal, 1 safe mode, 2 safe mode with networking.
+      Public Const SM_CXDRAG As Integer = &H44                            ' 68: Horizontal distance the mouse must move before a drag starts.
+      Public Const SM_CYDRAG As Integer = &H45                            ' 69: Vertical distance the mouse must move before a drag starts.
+      Public Const SM_SHOWSOUNDS As Integer = &H46                        ' 70: Nonzero if the user wants visual cues for sounds.
+      Public Const SM_CXMENUCHECK As Integer = &H47                       ' 71: Width of the default menu check-mark bitmap.
+      Public Const SM_CYMENUCHECK As Integer = &H48                       ' 72: Height of the default menu check-mark bitmap.
+      Public Const SM_SLOWMACHINE As Integer = &H49                       ' 73: Nonzero if the computer has a low-end (slow) processor.
+      Public Const SM_MIDEASTENABLED As Integer = &H4A                    ' 74: Nonzero if Hebrew and Arabic languages are enabled.
+      Public Const SM_MOUSEWHEELPRESENT As Integer = &H4B                 ' 75: Nonzero if a mouse with a wheel is installed.
+      Public Const SM_XVIRTUALSCREEN As Integer = &H4C                    ' 76: Left side of the virtual screen (all monitors).
+      Public Const SM_YVIRTUALSCREEN As Integer = &H4D                    ' 77: Top of the virtual screen (all monitors).
+      Public Const SM_CXVIRTUALSCREEN As Integer = &H4E                   ' 78: Width of the virtual screen (all monitors).
+      Public Const SM_CYVIRTUALSCREEN As Integer = &H4F                   ' 79: Height of the virtual screen (all monitors).
+      Public Const SM_CMONITORS As Integer = &H50                         ' 80: Number of display monitors on the desktop.
+      Public Const SM_SAMEDISPLAYFORMAT As Integer = &H51                 ' 81: Nonzero if all monitors have the same color format.
+      Public Const SM_IMMENABLED As Integer = &H52                        ' 82: Nonzero if Input Method Manager (IME) features are enabled.
+      Public Const SM_CXFOCUSBORDER As Integer = &H53                     ' 83: Width of the left and right edges of the focus rectangle.
+      Public Const SM_CYFOCUSBORDER As Integer = &H54                     ' 84: Height of the top and bottom edges of the focus rectangle.
+      Public Const SM_TABLETPC As Integer = &H56                          ' 86: Nonzero if the OS is a Tablet PC edition.
+      Public Const SM_MEDIACENTER As Integer = &H57                       ' 87: Nonzero if the OS is Windows XP Media Center Edition.
+      Public Const SM_STARTER As Integer = &H58                           ' 88: Nonzero if the OS is a Starter edition.
+      Public Const SM_SERVERR2 As Integer = &H59                          ' 89: Build number if the OS is Windows Server 2003 R2, otherwise 0.
+      Public Const SM_MOUSEHORIZONTALWHEELPRESENT As Integer = &H5B       ' 91: Nonzero if a mouse with a horizontal wheel is installed.
+      Public Const SM_CXPADDEDBORDER As Integer = &H5C                    ' 92: Border padding of captioned windows.
+      Public Const SM_DIGITIZER As Integer = &H5E                         ' 94: Flags describing the digitizer (touch/pen) input devices.
+      Public Const SM_MAXIMUMTOUCHES As Integer = &H5F                    ' 95: Maximum number of contacts supported by the digitizers (0 if none).
+      Public Const SM_CMETRICS As Integer = &H61                          ' 97: Number of system metrics (newest SDK value; older Windows versions have fewer).
+      Public Const SM_REMOTESESSION As Integer = &H1000                   ' 4096: Nonzero if the process runs in a Remote Desktop session.
+      Public Const SM_SHUTTINGDOWN As Integer = &H2000                    ' 8192: Nonzero if the current session is shutting down.
+      Public Const SM_REMOTECONTROL As Integer = &H2001                   ' 8193: Nonzero if the session is remotely controlled.
+      Public Const SM_CARETBLINKINGENABLED As Integer = &H2002            ' 8194: Nonzero if the caret blinks.
+      Public Const SM_CONVERTIBLESLATEMODE As Integer = &H2003            ' 8195: 0 in slate (tablet) mode, nonzero otherwise.
+      Public Const SM_SYSTEMDOCKED As Integer = &H2004                    ' 8196: Nonzero if the system is in docked mode.
 
       '--------------------------------------------------------------------------------------------------
       ' SetWindowPos Flags
-      Public Const SWP_NOSIZE As UInteger = &H1
-      Public Const SWP_NOMOVE As UInteger = &H2
-      Public Const SWP_NOACTIVATE As UInteger = &H10
-      Public Const SWP_SHOWWINDOW As UInteger = &H40
+      Public Const SWP_NONE As UInteger = &H0                             ' 0: No flags.
+      Public Const SWP_NOSIZE As UInteger = &H1                           ' 1: Keeps the current size (ignores cx and cy).
+      Public Const SWP_NOMOVE As UInteger = &H2                           ' 2: Keeps the current position (ignores X and Y).
+      Public Const SWP_NOZORDER As UInteger = &H4                         ' 4: Keeps the current Z order (ignores hWndInsertAfter).
+      Public Const SWP_NOREDRAW As UInteger = &H8                         ' 8: Does not redraw.
+      Public Const SWP_NOACTIVATE As UInteger = &H10                      ' 16: Does not activate the window.
+      Public Const SWP_FRAMECHANGED As UInteger = &H20                    ' 32: Applies new frame styles (sends WM_NCCALCSIZE).
+      Public Const SWP_DRAWFRAME As UInteger = &H20                       ' 32: Draws a frame around the window (same as SWP_FRAMECHANGED).
+      Public Const SWP_SHOWWINDOW As UInteger = &H40                      ' 64: Displays the window.
+      Public Const SWP_HIDEWINDOW As UInteger = &H80                      ' 128: Hides the window.
+      Public Const SWP_NOCOPYBITS As UInteger = &H100                     ' 256: Discards the client area contents.
+      Public Const SWP_NOOWNERZORDER As UInteger = &H200                  ' 512: Does not change the owner window's Z order.
+      Public Const SWP_NOREPOSITION As UInteger = &H200                   ' 512: Same as SWP_NOOWNERZORDER.
+      Public Const SWP_NOSENDCHANGING As UInteger = &H400                 ' 1024: Does not send WM_WINDOWPOSCHANGING.
+      Public Const SWP_DEFERERASE As UInteger = &H2000                    ' 8192: Prevents WM_SYNCPAINT.
+      Public Const SWP_ASYNCWINDOWPOS As UInteger = &H4000                ' 16384: Does not block when the window belongs to another thread.
 
       '--------------------------------------------------------------------------------------------------
       ' Window Message Constants
 
       ' 0 to 1023 (&H0 to &H3FF) : Messages reserved for the Windows Operating System
-      Public Const WM_CREATE As Integer = &H1
-      Public Const WM_DESTROY As Integer = &H2
-      Public Const WM_CLOSE As Integer = &H10
-      Public Const WM_QUERYENDSESSION As Integer = &H11
-      Public Const WM_QUIT As Integer = &H12
-      Public Const WM_ERASEBKGND As Integer = &H14
-      Public Const WM_SETCURSOR As Integer = &H20
-      Public Const WM_SETTEXT As Integer = &HC
-      Public Const WM_GETTEXT As Integer = &HD
-      Public Const WM_PAINT As Integer = &HF
-      Public Const WM_KEYDOWN As Integer = &H100
-      Public Const WM_KEYUP As Integer = &H101
-      Public Const WM_CHAR As Integer = &H102
-      Public Const WM_COMMAND As Integer = &H111
-      Public Const WM_SYSCOMMAND As Integer = &H112
-      Public Const WM_TIMER As Integer = &H113
-      Public Const WM_MOUSEMOVE As Integer = &H200
-      Public Const WM_LBUTTONDOWN As Integer = &H201
-      Public Const WM_LBUTTONUP As Integer = &H202
-      Public Const WM_RBUTTONUP As Integer = &H205
+      Public Const WM_NULL As Integer = &H0                               ' 0: No operation (often posted to wake a thread).
+      Public Const WM_CREATE As Integer = &H1                             ' 1: Sent when a window is being created.
+      Public Const WM_DESTROY As Integer = &H2                            ' 2: Sent when a window is being destroyed.
+      Public Const WM_MOVE As Integer = &H3                               ' 3: The window was moved.
+      Public Const WM_SIZE As Integer = &H5                               ' 5: The window size changed.
+      Public Const WM_ACTIVATE As Integer = &H6                           ' 6: The window is being activated or deactivated.
+      Public Const WM_SETFOCUS As Integer = &H7                           ' 7: The window gained the keyboard focus.
+      Public Const WM_KILLFOCUS As Integer = &H8                          ' 8: The window is about to lose the keyboard focus.
+      Public Const WM_ENABLE As Integer = &HA                             ' 10: The window was enabled or disabled.
+      Public Const WM_SETREDRAW As Integer = &HB                          ' 11: Allows or prevents redrawing of a window.
+      Public Const WM_SETTEXT As Integer = &HC                            ' 12: Sets the text of a window.
+      Public Const WM_GETTEXT As Integer = &HD                            ' 13: Copies the text of a window into a buffer.
+      Public Const WM_GETTEXTLENGTH As Integer = &HE                      ' 14: Gets the length of the window text.
+      Public Const WM_PAINT As Integer = &HF                              ' 15: The window should paint its client area.
+      Public Const WM_CLOSE As Integer = &H10                             ' 16: The window or application should close.
+      Public Const WM_QUERYENDSESSION As Integer = &H11                   ' 17: The user chose to end the session (logoff/shutdown).
+      Public Const WM_QUIT As Integer = &H12                              ' 18: Ends the message loop (application exit).
+      Public Const WM_QUERYOPEN As Integer = &H13                         ' 19: Asks a minimized window whether it can be restored.
+      Public Const WM_ERASEBKGND As Integer = &H14                        ' 20: The window background must be erased.
+      Public Const WM_SYSCOLORCHANGE As Integer = &H15                    ' 21: A system color changed.
+      Public Const WM_ENDSESSION As Integer = &H16                        ' 22: The session is ending (result of WM_QUERYENDSESSION).
+      Public Const WM_SHOWWINDOW As Integer = &H18                        ' 24: The window is about to be shown or hidden.
+      Public Const WM_WININICHANGE As Integer = &H1A                      ' 26: A system setting changed (old name of WM_SETTINGCHANGE).
+      Public Const WM_SETTINGCHANGE As Integer = &H1A                     ' 26: A system-wide setting changed.
+      Public Const WM_DEVMODECHANGE As Integer = &H1B                     ' 27: Device-mode settings changed.
+      Public Const WM_ACTIVATEAPP As Integer = &H1C                       ' 28: A window of another application is being activated.
+      Public Const WM_FONTCHANGE As Integer = &H1D                        ' 29: The pool of font resources changed.
+      Public Const WM_TIMECHANGE As Integer = &H1E                        ' 30: The system time changed.
+      Public Const WM_CANCELMODE As Integer = &H1F                        ' 31: Cancels modes such as mouse capture.
+      Public Const WM_SETCURSOR As Integer = &H20                         ' 32: The cursor moved inside a window; set the cursor shape.
+      Public Const WM_MOUSEACTIVATE As Integer = &H21                     ' 33: The mouse was clicked in an inactive window.
+      Public Const WM_CHILDACTIVATE As Integer = &H22                     ' 34: An MDI child window was activated, moved or resized.
+      Public Const WM_QUEUESYNC As Integer = &H23                         ' 35: Used by computer-based training (CBT) applications.
+      Public Const WM_GETMINMAXINFO As Integer = &H24                     ' 36: Asks for the window's minimum and maximum size.
+      Public Const WM_PAINTICON As Integer = &H26                         ' 38: Obsolete. Paint a minimized window's icon.
+      Public Const WM_ICONERASEBKGND As Integer = &H27                    ' 39: Obsolete. Erase a minimized window's icon background.
+      Public Const WM_NEXTDLGCTL As Integer = &H28                        ' 40: Moves the focus to another dialog control.
+      Public Const WM_SPOOLERSTATUS As Integer = &H2A                     ' 42: A print job was added to or removed from the queue.
+      Public Const WM_DRAWITEM As Integer = &H2B                          ' 43: An owner-drawn control or menu must be drawn.
+      Public Const WM_MEASUREITEM As Integer = &H2C                       ' 44: Asks for the size of an owner-drawn item.
+      Public Const WM_DELETEITEM As Integer = &H2D                        ' 45: An owner-drawn list box or combo box item was deleted.
+      Public Const WM_VKEYTOITEM As Integer = &H2E                        ' 46: A list box with LBS_WANTKEYBOARDINPUT received WM_KEYDOWN.
+      Public Const WM_CHARTOITEM As Integer = &H2F                        ' 47: A list box with LBS_WANTKEYBOARDINPUT received WM_CHAR.
+      Public Const WM_SETFONT As Integer = &H30                           ' 48: Sets the font of a control.
+      Public Const WM_GETFONT As Integer = &H31                           ' 49: Gets the font of a control.
+      Public Const WM_SETHOTKEY As Integer = &H32                         ' 50: Associates a hot key with the window.
+      Public Const WM_GETHOTKEY As Integer = &H33                         ' 51: Gets the hot key of the window.
+      Public Const WM_QUERYDRAGICON As Integer = &H37                     ' 55: Asks for the cursor shown when dragging a minimized window.
+      Public Const WM_COMPAREITEM As Integer = &H39                       ' 57: Compares two items of a sorted owner-drawn list box or combo box.
+      Public Const WM_GETOBJECT As Integer = &H3D                         ' 61: Asks for accessibility (MSAA / UI Automation) information.
+      Public Const WM_COMPACTING As Integer = &H41                        ' 65: System memory is low.
+      Public Const WM_COMMNOTIFY As Integer = &H44                        ' 68: Obsolete. Communication device notification.
+      Public Const WM_WINDOWPOSCHANGING As Integer = &H46                 ' 70: Size, position or Z order is about to change.
+      Public Const WM_WINDOWPOSCHANGED As Integer = &H47                  ' 71: Size, position or Z order changed.
+      Public Const WM_POWER As Integer = &H48                             ' 72: Obsolete. The system is about to suspend (use WM_POWERBROADCAST).
+      Public Const WM_COPYDATA As Integer = &H4A                          ' 74: Passes data to another application.
+      Public Const WM_CANCELJOURNAL As Integer = &H4B                     ' 75: The user cancelled journaling.
+      Public Const WM_NOTIFY As Integer = &H4E                            ' 78: A common control sent a notification to its parent.
+      Public Const WM_INPUTLANGCHANGEREQUEST As Integer = &H50            ' 80: The user chose a new input language.
+      Public Const WM_INPUTLANGCHANGE As Integer = &H51                   ' 81: The input language changed.
+      Public Const WM_TCARD As Integer = &H52                             ' 82: A WinHelp training card action occurred.
+      Public Const WM_HELP As Integer = &H53                              ' 83: The user pressed F1.
+      Public Const WM_USERCHANGED As Integer = &H54                       ' 84: The user logged on or off.
+      Public Const WM_NOTIFYFORMAT As Integer = &H55                      ' 85: Asks whether ANSI or Unicode WM_NOTIFY structures are used.
+      Public Const WM_CONTEXTMENU As Integer = &H7B                       ' 123: The user right-clicked (or pressed the context-menu key).
+      Public Const WM_STYLECHANGING As Integer = &H7C                     ' 124: The window styles are about to change.
+      Public Const WM_STYLECHANGED As Integer = &H7D                      ' 125: The window styles changed.
+      Public Const WM_DISPLAYCHANGE As Integer = &H7E                     ' 126: The display resolution changed.
+      Public Const WM_GETICON As Integer = &H7F                           ' 127: Gets the window's big or small icon.
+      Public Const WM_SETICON As Integer = &H80                           ' 128: Sets the window's big or small icon.
+      Public Const WM_NCCREATE As Integer = &H81                          ' 129: Sent before WM_CREATE, when the non-client area is created.
+      Public Const WM_NCDESTROY As Integer = &H82                         ' 130: Sent after WM_DESTROY, when the non-client area is destroyed.
+      Public Const WM_NCCALCSIZE As Integer = &H83                        ' 131: Calculates the size of the client area.
+      Public Const WM_NCHITTEST As Integer = &H84                         ' 132: Asks which part of the window is at a point.
+      Public Const WM_NCPAINT As Integer = &H85                           ' 133: The window frame must be painted.
+      Public Const WM_NCACTIVATE As Integer = &H86                        ' 134: The non-client area must show an active or inactive state.
+      Public Const WM_GETDLGCODE As Integer = &H87                        ' 135: Asks which input a dialog control wants to handle.
+      Public Const WM_SYNCPAINT As Integer = &H88                         ' 136: Synchronizes painting across threads.
+      Public Const WM_NCMOUSEMOVE As Integer = &HA0                       ' 160: The mouse moved in the non-client area.
+      Public Const WM_NCLBUTTONDOWN As Integer = &HA1                     ' 161: The left mouse button was pressed in the non-client area.
+      Public Const WM_NCLBUTTONUP As Integer = &HA2                       ' 162: The left mouse button was released in the non-client area.
+      Public Const WM_NCLBUTTONDBLCLK As Integer = &HA3                   ' 163: The left mouse button was double-clicked in the non-client area.
+      Public Const WM_NCRBUTTONDOWN As Integer = &HA4                     ' 164: The right mouse button was pressed in the non-client area.
+      Public Const WM_NCRBUTTONUP As Integer = &HA5                       ' 165: The right mouse button was released in the non-client area.
+      Public Const WM_NCRBUTTONDBLCLK As Integer = &HA6                   ' 166: The right mouse button was double-clicked in the non-client area.
+      Public Const WM_NCMBUTTONDOWN As Integer = &HA7                     ' 167: The middle mouse button was pressed in the non-client area.
+      Public Const WM_NCMBUTTONUP As Integer = &HA8                       ' 168: The middle mouse button was released in the non-client area.
+      Public Const WM_NCMBUTTONDBLCLK As Integer = &HA9                   ' 169: The middle mouse button was double-clicked in the non-client area.
+      Public Const WM_NCXBUTTONDOWN As Integer = &HAB                     ' 171: An X mouse button was pressed in the non-client area.
+      Public Const WM_NCXBUTTONUP As Integer = &HAC                       ' 172: An X mouse button was released in the non-client area.
+      Public Const WM_NCXBUTTONDBLCLK As Integer = &HAD                   ' 173: An X mouse button was double-clicked in the non-client area.
+      Public Const WM_INPUT_DEVICE_CHANGE As Integer = &HFE               ' 254: A raw input device was added or removed.
+      Public Const WM_INPUT As Integer = &HFF                             ' 255: Raw input arrived.
+      Public Const WM_KEYFIRST As Integer = &H100                         ' 256: First keyboard message.
+      Public Const WM_KEYDOWN As Integer = &H100                          ' 256: A nonsystem key was pressed.
+      Public Const WM_KEYUP As Integer = &H101                            ' 257: A nonsystem key was released.
+      Public Const WM_CHAR As Integer = &H102                             ' 258: A character key was pressed (after TranslateMessage).
+      Public Const WM_DEADCHAR As Integer = &H103                         ' 259: A dead key (accent) was pressed.
+      Public Const WM_SYSKEYDOWN As Integer = &H104                       ' 260: A system key (Alt or F10) was pressed.
+      Public Const WM_SYSKEYUP As Integer = &H105                         ' 261: A system key was released.
+      Public Const WM_SYSCHAR As Integer = &H106                          ' 262: A character key was pressed while Alt was held.
+      Public Const WM_SYSDEADCHAR As Integer = &H107                      ' 263: A dead key was pressed while Alt was held.
+      Public Const WM_UNICHAR As Integer = &H109                          ' 265: A UTF-32 character was typed.
+      Public Const WM_KEYLAST As Integer = &H109                          ' 265: Last keyboard message.
+      Public Const WM_IME_STARTCOMPOSITION As Integer = &H10D             ' 269: The IME is about to start a composition.
+      Public Const WM_IME_ENDCOMPOSITION As Integer = &H10E               ' 270: The IME ended a composition.
+      Public Const WM_IME_COMPOSITION As Integer = &H10F                  ' 271: The IME composition changed.
+      Public Const WM_IME_KEYLAST As Integer = &H10F                      ' 271: Last IME composition message.
+      Public Const WM_INITDIALOG As Integer = &H110                       ' 272: The dialog box is about to be shown.
+      Public Const WM_COMMAND As Integer = &H111                          ' 273: A menu item, control or accelerator command.
+      Public Const WM_SYSCOMMAND As Integer = &H112                       ' 274: A command from the window (system) menu or caption buttons.
+      Public Const WM_TIMER As Integer = &H113                            ' 275: A timer expired.
+      Public Const WM_HSCROLL As Integer = &H114                          ' 276: A horizontal scroll bar event.
+      Public Const WM_VSCROLL As Integer = &H115                          ' 277: A vertical scroll bar event.
+      Public Const WM_INITMENU As Integer = &H116                         ' 278: A menu is about to become active.
+      Public Const WM_INITMENUPOPUP As Integer = &H117                    ' 279: A drop-down menu or submenu is about to open.
+      Public Const WM_GESTURE As Integer = &H119                          ' 281: A gesture (zoom, pan, rotate...) happened.
+      Public Const WM_GESTURENOTIFY As Integer = &H11A                    ' 282: A gesture is about to start.
+      Public Const WM_MENUSELECT As Integer = &H11F                       ' 287: The user selected a menu item.
+      Public Const WM_MENUCHAR As Integer = &H120                         ' 288: A key that matches no mnemonic was pressed in a menu.
+      Public Const WM_ENTERIDLE As Integer = &H121                        ' 289: A modal dialog box or menu is idle.
+      Public Const WM_MENURBUTTONUP As Integer = &H122                    ' 290: The right mouse button was released over a menu item.
+      Public Const WM_MENUDRAG As Integer = &H123                         ' 291: The user started dragging a menu item.
+      Public Const WM_MENUGETOBJECT As Integer = &H124                    ' 292: The mouse entered or left a menu item (drag and drop).
+      Public Const WM_UNINITMENUPOPUP As Integer = &H125                  ' 293: A drop-down menu or submenu was closed.
+      Public Const WM_MENUCOMMAND As Integer = &H126                      ' 294: A menu item was chosen (MNS_NOTIFYBYPOS menus).
+      Public Const WM_CHANGEUISTATE As Integer = &H127                    ' 295: Changes the UI state (focus rectangles, keyboard cues).
+      Public Const WM_UPDATEUISTATE As Integer = &H128                    ' 296: Changes the UI state of a window and its children.
+      Public Const WM_QUERYUISTATE As Integer = &H129                     ' 297: Gets the UI state of a window.
+      Public Const WM_CTLCOLORMSGBOX As Integer = &H132                   ' 306: Obsolete. Asks for message box colors.
+      Public Const WM_CTLCOLOREDIT As Integer = &H133                     ' 307: Asks for edit control colors.
+      Public Const WM_CTLCOLORLISTBOX As Integer = &H134                  ' 308: Asks for list box colors.
+      Public Const WM_CTLCOLORBTN As Integer = &H135                      ' 309: Asks for button colors.
+      Public Const WM_CTLCOLORDLG As Integer = &H136                      ' 310: Asks for dialog box colors.
+      Public Const WM_CTLCOLORSCROLLBAR As Integer = &H137                ' 311: Asks for scroll bar colors.
+      Public Const WM_CTLCOLORSTATIC As Integer = &H138                   ' 312: Asks for static (label) control colors.
+      Public Const WM_MOUSEFIRST As Integer = &H200                       ' 512: First mouse message.
+      Public Const WM_MOUSEMOVE As Integer = &H200                        ' 512: The mouse moved.
+      Public Const WM_LBUTTONDOWN As Integer = &H201                      ' 513: The left mouse button was pressed.
+      Public Const WM_LBUTTONUP As Integer = &H202                        ' 514: The left mouse button was released.
+      Public Const WM_LBUTTONDBLCLK As Integer = &H203                    ' 515: The left mouse button was double-clicked.
+      Public Const WM_RBUTTONDOWN As Integer = &H204                      ' 516: The right mouse button was pressed.
+      Public Const WM_RBUTTONUP As Integer = &H205                        ' 517: The right mouse button was released.
+      Public Const WM_RBUTTONDBLCLK As Integer = &H206                    ' 518: The right mouse button was double-clicked.
+      Public Const WM_MBUTTONDOWN As Integer = &H207                      ' 519: The middle mouse button was pressed.
+      Public Const WM_MBUTTONUP As Integer = &H208                        ' 520: The middle mouse button was released.
+      Public Const WM_MBUTTONDBLCLK As Integer = &H209                    ' 521: The middle mouse button was double-clicked.
+      Public Const WM_MOUSEWHEEL As Integer = &H20A                       ' 522: The mouse wheel was rotated.
+      Public Const WM_XBUTTONDOWN As Integer = &H20B                      ' 523: An X (side) mouse button was pressed.
+      Public Const WM_XBUTTONUP As Integer = &H20C                        ' 524: An X (side) mouse button was released.
+      Public Const WM_XBUTTONDBLCLK As Integer = &H20D                    ' 525: An X (side) mouse button was double-clicked.
+      Public Const WM_MOUSEHWHEEL As Integer = &H20E                      ' 526: The horizontal mouse wheel was tilted or rotated.
+      Public Const WM_MOUSELAST As Integer = &H20E                        ' 526: Last mouse message.
+      Public Const WM_PARENTNOTIFY As Integer = &H210                     ' 528: A child window was created, destroyed or clicked.
+      Public Const WM_ENTERMENULOOP As Integer = &H211                    ' 529: A menu modal loop started.
+      Public Const WM_EXITMENULOOP As Integer = &H212                     ' 530: A menu modal loop ended.
+      Public Const WM_NEXTMENU As Integer = &H213                         ' 531: An arrow key moved between the menu bar and the window menu.
+      Public Const WM_SIZING As Integer = &H214                           ' 532: The window is being resized.
+      Public Const WM_CAPTURECHANGED As Integer = &H215                   ' 533: The window lost the mouse capture.
+      Public Const WM_MOVING As Integer = &H216                           ' 534: The window is being moved.
+      Public Const WM_POWERBROADCAST As Integer = &H218                   ' 536: A power-management event (suspend, resume, battery...).
+      Public Const WM_DEVICECHANGE As Integer = &H219                     ' 537: A device or the hardware configuration changed.
+      Public Const WM_MDICREATE As Integer = &H220                        ' 544: Creates an MDI child window.
+      Public Const WM_MDIDESTROY As Integer = &H221                       ' 545: Closes an MDI child window.
+      Public Const WM_MDIACTIVATE As Integer = &H222                      ' 546: Activates an MDI child window.
+      Public Const WM_MDIRESTORE As Integer = &H223                       ' 547: Restores an MDI child window.
+      Public Const WM_MDINEXT As Integer = &H224                          ' 548: Activates the next or previous MDI child window.
+      Public Const WM_MDIMAXIMIZE As Integer = &H225                      ' 549: Maximizes an MDI child window.
+      Public Const WM_MDITILE As Integer = &H226                          ' 550: Tiles the MDI child windows.
+      Public Const WM_MDICASCADE As Integer = &H227                       ' 551: Cascades the MDI child windows.
+      Public Const WM_MDIICONARRANGE As Integer = &H228                   ' 552: Arranges the minimized MDI child windows.
+      Public Const WM_MDIGETACTIVE As Integer = &H229                     ' 553: Gets the active MDI child window.
+      Public Const WM_MDISETMENU As Integer = &H230                       ' 560: Replaces the MDI frame window menu.
+      Public Const WM_ENTERSIZEMOVE As Integer = &H231                    ' 561: The window entered the moving or sizing loop.
+      Public Const WM_EXITSIZEMOVE As Integer = &H232                     ' 562: The window left the moving or sizing loop.
+      Public Const WM_DROPFILES As Integer = &H233                        ' 563: Files were dropped on the window.
+      Public Const WM_MDIREFRESHMENU As Integer = &H234                   ' 564: Refreshes the MDI frame window menu.
+      Public Const WM_POINTERDEVICECHANGE As Integer = &H238              ' 568: Pointer device settings changed.
+      Public Const WM_POINTERDEVICEINRANGE As Integer = &H239             ' 569: A pointer device came in range (pen hovering).
+      Public Const WM_POINTERDEVICEOUTOFRANGE As Integer = &H23A          ' 570: A pointer device went out of range.
+      Public Const WM_TOUCH As Integer = &H240                            ' 576: Touch input (legacy touch API).
+      Public Const WM_NCPOINTERUPDATE As Integer = &H241                  ' 577: A pointer moved over the non-client area.
+      Public Const WM_NCPOINTERDOWN As Integer = &H242                    ' 578: A pointer made contact over the non-client area.
+      Public Const WM_NCPOINTERUP As Integer = &H243                      ' 579: A pointer lifted over the non-client area.
+      Public Const WM_POINTERUPDATE As Integer = &H245                    ' 581: A pointer moved or changed state.
+      Public Const WM_POINTERDOWN As Integer = &H246                      ' 582: A pointer made contact.
+      Public Const WM_POINTERUP As Integer = &H247                        ' 583: A pointer lifted (contact ended).
+      Public Const WM_POINTERENTER As Integer = &H249                     ' 585: A pointer entered the window.
+      Public Const WM_POINTERLEAVE As Integer = &H24A                     ' 586: A pointer left the window.
+      Public Const WM_POINTERACTIVATE As Integer = &H24B                  ' 587: A pointer activated an inactive window.
+      Public Const WM_POINTERCAPTURECHANGED As Integer = &H24C            ' 588: The window lost the capture of a pointer.
+      Public Const WM_TOUCHHITTESTING As Integer = &H24D                  ' 589: Asks which control a touch contact targets.
+      Public Const WM_POINTERWHEEL As Integer = &H24E                     ' 590: A pointer's wheel was rotated.
+      Public Const WM_POINTERHWHEEL As Integer = &H24F                    ' 591: A pointer's horizontal wheel was rotated.
+      Public Const WM_POINTERROUTEDTO As Integer = &H251                  ' 593: Pointer input was routed to this process.
+      Public Const WM_POINTERROUTEDAWAY As Integer = &H252                ' 594: Pointer input was routed away from this process.
+      Public Const WM_POINTERROUTEDRELEASED As Integer = &H253            ' 595: A routed pointer was released.
+      Public Const WM_IME_SETCONTEXT As Integer = &H281                   ' 641: The window is being activated (IME context).
+      Public Const WM_IME_NOTIFY As Integer = &H282                       ' 642: An IME window changed.
+      Public Const WM_IME_CONTROL As Integer = &H283                      ' 643: Commands an IME window.
+      Public Const WM_IME_COMPOSITIONFULL As Integer = &H284              ' 644: The IME composition window has no more room.
+      Public Const WM_IME_SELECT As Integer = &H285                       ' 645: The system is changing the current IME.
+      Public Const WM_IME_CHAR As Integer = &H286                         ' 646: The IME produced a character.
+      Public Const WM_IME_REQUEST As Integer = &H288                      ' 648: The IME asks the application for information.
+      Public Const WM_IME_KEYDOWN As Integer = &H290                      ' 656: A key was pressed (sent by the IME).
+      Public Const WM_IME_KEYUP As Integer = &H291                        ' 657: A key was released (sent by the IME).
+      Public Const WM_NCMOUSEHOVER As Integer = &H2A0                     ' 672: The mouse hovered over the non-client area (TrackMouseEvent).
+      Public Const WM_MOUSEHOVER As Integer = &H2A1                       ' 673: The mouse hovered over the client area (TrackMouseEvent).
+      Public Const WM_NCMOUSELEAVE As Integer = &H2A2                     ' 674: The mouse left the non-client area (TrackMouseEvent).
+      Public Const WM_MOUSELEAVE As Integer = &H2A3                       ' 675: The mouse left the client area (TrackMouseEvent).
+      Public Const WM_WTSSESSION_CHANGE As Integer = &H2B1                ' 689: The session state changed (lock, unlock, logon, remote...).
+      Public Const WM_TABLET_FIRST As Integer = &H2C0                     ' 704: First Tablet PC message.
+      Public Const WM_TABLET_LAST As Integer = &H2DF                      ' 735: Last Tablet PC message.
+      Public Const WM_DPICHANGED As Integer = &H2E0                       ' 736: The window's DPI changed.
+      Public Const WM_DPICHANGED_BEFOREPARENT As Integer = &H2E2          ' 738: DPI changed; sent to child windows before the parent.
+      Public Const WM_DPICHANGED_AFTERPARENT As Integer = &H2E3           ' 739: DPI changed; sent to child windows after the parent.
+      Public Const WM_GETDPISCALEDSIZE As Integer = &H2E4                 ' 740: Asks for the window size at a new DPI.
+      Public Const WM_CUT As Integer = &H300                              ' 768: Cuts the selection to the clipboard.
+      Public Const WM_COPY As Integer = &H301                             ' 769: Copies the selection to the clipboard.
+      Public Const WM_PASTE As Integer = &H302                            ' 770: Pastes from the clipboard.
+      Public Const WM_CLEAR As Integer = &H303                            ' 771: Deletes the selection.
+      Public Const WM_UNDO As Integer = &H304                             ' 772: Undoes the last operation.
+      Public Const WM_RENDERFORMAT As Integer = &H305                     ' 773: Renders a delayed clipboard format.
+      Public Const WM_RENDERALLFORMATS As Integer = &H306                 ' 774: Renders all delayed clipboard formats (the owner is closing).
+      Public Const WM_DESTROYCLIPBOARD As Integer = &H307                 ' 775: The clipboard was emptied.
+      Public Const WM_DRAWCLIPBOARD As Integer = &H308                    ' 776: The clipboard contents changed (clipboard viewer chain).
+      Public Const WM_PAINTCLIPBOARD As Integer = &H309                   ' 777: Paints the clipboard viewer (CF_OWNERDISPLAY).
+      Public Const WM_VSCROLLCLIPBOARD As Integer = &H30A                 ' 778: Clipboard viewer vertical scroll (CF_OWNERDISPLAY).
+      Public Const WM_SIZECLIPBOARD As Integer = &H30B                    ' 779: The clipboard viewer was resized (CF_OWNERDISPLAY).
+      Public Const WM_ASKCBFORMATNAME As Integer = &H30C                  ' 780: Asks for the name of a CF_OWNERDISPLAY format.
+      Public Const WM_CHANGECBCHAIN As Integer = &H30D                    ' 781: A window is leaving the clipboard viewer chain.
+      Public Const WM_HSCROLLCLIPBOARD As Integer = &H30E                 ' 782: Clipboard viewer horizontal scroll (CF_OWNERDISPLAY).
+      Public Const WM_QUERYNEWPALETTE As Integer = &H30F                  ' 783: The window may realize its palette (it is gaining the focus).
+      Public Const WM_PALETTEISCHANGING As Integer = &H310                ' 784: A window is about to realize its palette.
+      Public Const WM_PALETTECHANGED As Integer = &H311                   ' 785: A window realized its palette, changing the system palette.
+      Public Const WM_HOTKEY As Integer = &H312                           ' 786: A hot key registered with RegisterHotKey was pressed.
+      Public Const WM_PRINT As Integer = &H317                            ' 791: Draws the window into a device context.
+      Public Const WM_PRINTCLIENT As Integer = &H318                      ' 792: Draws the client area into a device context.
+      Public Const WM_APPCOMMAND As Integer = &H319                       ' 793: An application command (media keys, browser back...).
+      Public Const WM_THEMECHANGED As Integer = &H31A                     ' 794: The visual theme changed.
+      Public Const WM_CLIPBOARDUPDATE As Integer = &H31D                  ' 797: The clipboard contents changed (clipboard format listener).
+      Public Const WM_DWMCOMPOSITIONCHANGED As Integer = &H31E            ' 798: Desktop composition was turned on or off.
+      Public Const WM_DWMNCRENDERINGCHANGED As Integer = &H31F            ' 799: Non-client area rendering by DWM changed.
+      Public Const WM_DWMCOLORIZATIONCOLORCHANGED As Integer = &H320      ' 800: The colorization (accent) color changed.
+      Public Const WM_DWMWINDOWMAXIMIZEDCHANGE As Integer = &H321         ' 801: A DWM-composed window was maximized or restored.
+      Public Const WM_DWMSENDICONICTHUMBNAIL As Integer = &H323           ' 803: DWM asks for a taskbar thumbnail bitmap.
+      Public Const WM_DWMSENDICONICLIVEPREVIEWBITMAP As Integer = &H326   ' 806: DWM asks for a live preview (peek) bitmap.
+      Public Const WM_GETTITLEBARINFOEX As Integer = &H33F                ' 831: Gets title bar information.
+      Public Const WM_TOOLTIPDISMISS As Integer = &H345                   ' 837: Asks the window to dismiss its tooltips.
+      Public Const WM_INTERCEPTED_WINDOW_ACTION As Integer = &H346        ' 838: Sparsely documented: a window action was intercepted.
+      Public Const WM_CLOAKED_STATE_CHANGED As Integer = &H347            ' 839: The window's cloaked state changed.
+      Public Const WM_HANDHELDFIRST As Integer = &H358                    ' 856: First message reserved for handheld devices.
+      Public Const WM_HANDHELDLAST As Integer = &H35F                     ' 863: Last message reserved for handheld devices.
+      Public Const WM_AFXFIRST As Integer = &H360                         ' 864: First message reserved for MFC.
+      Public Const WM_AFXLAST As Integer = &H37F                          ' 895: Last message reserved for MFC.
+      Public Const WM_PENWINFIRST As Integer = &H380                      ' 896: First Pen Windows message.
+      Public Const WM_PENWINLAST As Integer = &H38F                       ' 911: Last Pen Windows message.
 
-      ' 1024 to 32767 (&H400 to &H7FFF) :	Messages for use by private window classes
-      Public Const WM_USER As Integer = &H400
-      Public Const WM_TRAYICON As Integer = &H401
+      ' 1024 to 32767 (&H400 to &H7FFF) : Messages for use by private window classes
+      Public Const WM_USER As Integer = &H400                             ' 1024: First message number for private window classes.
+      Public Const WM_TRAYICON As Integer = &H401                         ' 1025: App-defined: notification-area (tray) icon callback (WM_USER + 1).
 
       ' 32768 to 49151 (&H8000 to &HBFFF) : Messages for use by applications
+      Public Const WM_APP As Integer = &H8000                             ' 32768: First message number for private application messages.
 
       ' 49152 to 65535 (&HC000 to &HFFFF) : Messages for use by the system
 
       '--------------------------------------------------------------------------------------------------
       ' Window Styles
-
-      ''' <summary>The window has a thin-line border</summary>
-      Public Const WS_BORDER As Integer = &H800000
-
-      ''' <summary>The window has a title bar (includes WS_BORDER)</summary>
-      Public Const WS_CAPTION As Integer = &HC00000
-
-      ''' <summary> The window is a child window. Cannot be used with WS_POPUP</summary>
-      Public Const WS_CHILD As Integer = &H40000000
-
-      ''' <summary>Alias for WS_CHILD.</summary>
-      Public Const WS_CHILDWINDOW As Integer = WS_CHILD
-
-      ''' <summary>Excludes child windows from clipping regions.</summary>
-      Public Const WS_CLIPCHILDREN As Integer = &H2000000
-
-      ''' <summary>Clips sibling windows during drawing operations.</summary>
-      Public Const WS_CLIPSIBLINGS As Integer = &H4000000
-
-      ''' <summary>Disables the window.</summary>
-      Public Const WS_DISABLED As Integer = &H8000000
-
-      ''' <summary>The window has a dialog-style frame.</summary>
-      Public Const WS_DLGFRAME As Integer = &H400000
-
-      ''' <summary>The window is the first control in a group.</summary>
-      Public Const WS_GROUP As Integer = &H20000
-
-      ''' <summary>The window has a horizontal scroll bar.</summary>
-      Public Const WS_HSCROLL As Integer = &H100000
-
-      ''' <summary>The window is initially minimized.</summary>
-      Public Const WS_ICONIC As Integer = &H20000000
-
-      ''' <summary>The window is initially maximized.</summary>
-      Public Const WS_MAXIMIZE As Integer = &H1000000
-
-      ''' <summary>The window has a maximize button.</summary>
-      Public Const WS_MAXIMIZEBOX As Integer = &H10000
-
-      ''' <summary>The window is initially minimized.</summary>
-      Public Const WS_MINIMIZE As Integer = &H20000000
-
-      ''' <summary>The window has a minimize button.</summary>
-      Public Const WS_MINIMIZEBOX As Integer = &H20000
-
-      ''' <summary>A standard overlapped window (default).</summary>
-      Public Const WS_OVERLAPPED As Integer = &H0
-
-      ''' <summary>The window is a pop-up window. Cannot be used with WS_CHILD.</summary>
-      Public Const WS_POPUP As Integer = &H80000000
-
-      ''' <summary>The window has a sizing border.</summary>
-      Public Const WS_SIZEBOX As Integer = &H40000
-
-      ''' <summary>The window has a system menu.</summary>
-      Public Const WS_SYSMENU As Integer = &H80000
-
-      ''' <summary>The control can receive keyboard focus via TAB.</summary>
-      Public Const WS_TABSTOP As Integer = &H10000
-
-      ''' <summary>Alias for WS_SIZEBOX.</summary>
-      Public Const WS_THICKFRAME As Integer = WS_SIZEBOX
-
-      ''' <summary>Alias for WS_OVERLAPPED.</summary>
-      Public Const WS_TILED As Integer = WS_OVERLAPPED
-
-      ''' <summary>The window is initially visible.</summary>
-      Public Const WS_VISIBLE As Integer = &H10000000
-
-      ''' <summary>The window has a vertical scroll bar.</summary>
-      Public Const WS_VSCROLL As Integer = &H200000
-
+      Public Const WS_OVERLAPPED As Integer = &H0                         ' 0: A standard overlapped window (default).
+      Public Const WS_TILED As Integer = WS_OVERLAPPED                    ' 0: Alias for WS_OVERLAPPED.
+      Public Const WS_TABSTOP As Integer = &H10000                        ' 65536: The control can receive keyboard focus via TAB.
+      Public Const WS_MAXIMIZEBOX As Integer = &H10000                    ' 65536: The window has a maximize button.
+      Public Const WS_GROUP As Integer = &H20000                          ' 131072: The window is the first control in a group.
+      Public Const WS_MINIMIZEBOX As Integer = &H20000                    ' 131072: The window has a minimize button.
+      Public Const WS_THICKFRAME As Integer = WS_SIZEBOX                  ' 262144: Alias for WS_SIZEBOX.
+      Public Const WS_SIZEBOX As Integer = &H40000                        ' 262144: The window has a sizing border.
+      Public Const WS_SYSMENU As Integer = &H80000                        ' 524288: The window has a system menu.
+      Public Const WS_HSCROLL As Integer = &H100000                       ' 1048576: The window has a horizontal scroll bar.
+      Public Const WS_VSCROLL As Integer = &H200000                       ' 2097152: The window has a vertical scroll bar.
+      Public Const WS_DLGFRAME As Integer = &H400000                      ' 4194304: The window has a dialog-style frame.
+      Public Const WS_BORDER As Integer = &H800000                        ' 8388608: The window has a thin-line border
+      Public Const WS_CAPTION As Integer = &HC00000                       ' 12582912: The window has a title bar (includes WS_BORDER)
+      Public Const WS_TILEDWINDOW As Integer = WS_OVERLAPPEDWINDOW        ' 13565952: Alias for WS_OVERLAPPEDWINDOW.
+      Public Const WS_OVERLAPPEDWINDOW As Integer = WS_OVERLAPPED Or WS_CAPTION Or WS_SYSMENU Or WS_THICKFRAME Or WS_MINIMIZEBOX Or WS_MAXIMIZEBOX ' 13565952: Overlapped window with caption, system menu, sizing border, minimize and maximize buttons.
+      Public Const WS_MAXIMIZE As Integer = &H1000000                     ' 16777216: The window is initially maximized.
+      Public Const WS_CLIPCHILDREN As Integer = &H2000000                 ' 33554432: Excludes child windows from clipping regions.
+      Public Const WS_CLIPSIBLINGS As Integer = &H4000000                 ' 67108864: Clips sibling windows during drawing operations.
+      Public Const WS_DISABLED As Integer = &H8000000                     ' 134217728: Disables the window.
+      Public Const WS_VISIBLE As Integer = &H10000000                     ' 268435456: The window is initially visible.
+      Public Const WS_MINIMIZE As Integer = &H20000000                    ' 536870912: The window is initially minimized.
+      Public Const WS_ICONIC As Integer = &H20000000                      ' 536870912: The window is initially minimized.
+      Public Const WS_CHILD As Integer = &H40000000                       ' 1073741824: The window is a child window. Cannot be used with WS_POPUP
+      Public Const WS_CHILDWINDOW As Integer = WS_CHILD                   ' 1073741824: Alias for WS_CHILD.
+      Public Const WS_POPUP As Integer = &H80000000                       ' -2147483648: The window is a pop-up window. Cannot be used with WS_CHILD.
+      Public Const WS_POPUPWINDOW As Integer = WS_POPUP Or WS_BORDER Or WS_SYSMENU ' -2138570752: Pop-up window with a border and a system menu.
 
       '--------------------------------------------------------------------------------------------------
       ' Extended Window Styles
-
-      ''' <summary>The window accepts drag-drop files.</summary>
-      Public Const WS_EX_ACCEPTFILES As Integer = &H10
-
-      ''' <summary>Forces a top-level window onto the taskbar when the window is visible.</summary>
-      Public Const WS_EX_APPWINDOW As Integer = &H40000
-
-      ''' <summary>The window has a border with a sunken edge.</summary>
-      Public Const WS_EX_CLIENTEDGE As Integer = &H200
-
-      ''' <summary>Paints all descendants of a window in bottom-to-top painting order using double-buffering.</summary>
-      Public Const WS_EX_COMPOSITED As Integer = &H2000000
-
-      ''' <summary>The title bar includes a question mark. Cannot be used with maximize/minimize buttons.</summary>
-      Public Const WS_EX_CONTEXTHELP As Integer = &H400
-
-      ''' <summary>The window itself contains child windows that should take part in dialog box navigation.</summary>
-      Public Const WS_EX_CONTROLPARENT As Integer = &H10000
-
-      ''' <summary>The window has a double border.</summary>
-      Public Const WS_EX_DLGMODALFRAME As Integer = &H1
-
-      ''' <summary>The window is a layered window. Required for transparency/alpha effects.</summary>
-      Public Const WS_EX_LAYERED As Integer = &H80000
-
-      ''' <summary>If the shell language is Hebrew/Arabic, the horizontal origin is on the right edge.</summary>
-      Public Const WS_EX_LAYOUTRTL As Integer = &H400000
-
-      ''' <summary>The window has generic left-aligned properties. This is the default.</summary>
-      Public Const WS_EX_LEFT As Integer = &H0
-
-      ''' <summary>The vertical scroll bar is to the left of the client area (RTL languages).</summary>
-      Public Const WS_EX_LEFTSCROLLBAR As Integer = &H4000
-
-      ''' <summary>The window text is displayed using left-to-right reading-order properties.</summary>
-      Public Const WS_EX_LTRREADING As Integer = &H0
-
-      ''' <summary>The window is a MDI child window.</summary>
-      Public Const WS_EX_MDICHILD As Integer = &H40
-
-      ''' <summary>A top-level window that does not become the foreground window when clicked.</summary>
-      Public Const WS_EX_NOACTIVATE As Integer = &H8000000
-
-      ''' <summary>The window does not pass its window layout to its child windows.</summary>
-      Public Const WS_EX_NOINHERITLAYOUT As Integer = &H100000
-
-      ''' <summary>The child window does not send the WM_PARENTNOTIFY message to its parent.</summary>
-      Public Const WS_EX_NOPARENTNOTIFY As Integer = &H4
-
-      ''' <summary>The window does not render to a redirection surface. Use for Acrylic/Composition.</summary>
-      Public Const WS_EX_NOREDIRECTIONBITMAP As Integer = &H200000
-
-      ''' <summary>The window has generic "right-aligned" properties (RTL languages).</summary>
-      Public Const WS_EX_RIGHT As Integer = &H1000
-
-      ''' <summary>The vertical scroll bar is to the right of the client area. This is the default.</summary>
-      Public Const WS_EX_RIGHTSCROLLBAR As Integer = &H0
-
-      ''' <summary>The window text is displayed using right-to-left reading-order properties.</summary>
-      Public Const WS_EX_RTLREADING As Integer = &H2000
-
-      ''' <summary>The window has a 3D border style for items that do not accept user input.</summary>
-      Public Const WS_EX_STATICEDGE As Integer = &H20000
-
-      ''' <summary>The window is intended to be used as a floating toolbar (no taskbar icon).</summary>
-      Public Const WS_EX_TOOLWINDOW As Integer = &H80
-
-      ''' <summary>The window should be placed above all non-topmost windows.</summary>
-      Public Const WS_EX_TOPMOST As Integer = &H8
-
-      ''' <summary>The window should not be painted until siblings beneath it are painted.</summary>
-      Public Const WS_EX_TRANSPARENT As Integer = &H20
-
-      ''' <summary>The window has a border with a raised edge.</summary>
-      Public Const WS_EX_WINDOWEDGE As Integer = &H3C
-
-      ' --- Combined Styles ---
-
-      ''' <summary>Combines WS_EX_WINDOWEDGE and WS_EX_CLIENTEDGE.</summary>
-      Public Const WS_EX_OVERLAPPEDWINDOW As Integer = (WS_EX_WINDOWEDGE Or WS_EX_CLIENTEDGE)
-
-      ''' <summary>Combines WS_EX_WINDOWEDGE, WS_EX_TOOLWINDOW, and WS_EX_TOPMOST.</summary>
-      Public Const WS_EX_PALETTEWINDOW As Integer = (WS_EX_WINDOWEDGE Or WS_EX_TOOLWINDOW Or WS_EX_TOPMOST)
+      Public Const WS_EX_LEFT As Integer = &H0                            ' 0: The window has generic left-aligned properties. This is the default.
+      Public Const WS_EX_LTRREADING As Integer = &H0                      ' 0: The window text is displayed using left-to-right reading-order properties.
+      Public Const WS_EX_RIGHTSCROLLBAR As Integer = &H0                  ' 0: The vertical scroll bar is to the right of the client area. This is the default.
+      Public Const WS_EX_DLGMODALFRAME As Integer = &H1                   ' 1: The window has a double border.
+      Public Const WS_EX_NOPARENTNOTIFY As Integer = &H4                  ' 4: The child window does not send the WM_PARENTNOTIFY message to its parent.
+      Public Const WS_EX_TOPMOST As Integer = &H8                         ' 8: The window should be placed above all non-topmost windows.
+      Public Const WS_EX_ACCEPTFILES As Integer = &H10                    ' 16: The window accepts drag-drop files.
+      Public Const WS_EX_TRANSPARENT As Integer = &H20                    ' 32: The window should not be painted until siblings beneath it are painted.
+      Public Const WS_EX_MDICHILD As Integer = &H40                       ' 64: The window is a MDI child window.
+      Public Const WS_EX_TOOLWINDOW As Integer = &H80                     ' 128: The window is intended to be used as a floating toolbar (no taskbar icon).
+      Public Const WS_EX_WINDOWEDGE As Integer = &H100                    ' 256: The window has a border with a raised edge.
+      Public Const WS_EX_PALETTEWINDOW As Integer = WS_EX_WINDOWEDGE Or WS_EX_TOOLWINDOW Or WS_EX_TOPMOST ' 392: Combines WS_EX_WINDOWEDGE, WS_EX_TOOLWINDOW, and WS_EX_TOPMOST.
+      Public Const WS_EX_CLIENTEDGE As Integer = &H200                    ' 512: The window has a border with a sunken edge.
+      Public Const WS_EX_OVERLAPPEDWINDOW As Integer = WS_EX_WINDOWEDGE Or WS_EX_CLIENTEDGE ' 768: Combines WS_EX_WINDOWEDGE and WS_EX_CLIENTEDGE.
+      Public Const WS_EX_CONTEXTHELP As Integer = &H400                   ' 1024: The title bar includes a question mark. Cannot be used with maximize/minimize buttons.
+      Public Const WS_EX_RIGHT As Integer = &H1000                        ' 4096: The window has generic "right-aligned" properties (RTL languages).
+      Public Const WS_EX_RTLREADING As Integer = &H2000                   ' 8192: The window text is displayed using right-to-left reading-order properties.
+      Public Const WS_EX_LEFTSCROLLBAR As Integer = &H4000                ' 16384: The vertical scroll bar is to the left of the client area (RTL languages).
+      Public Const WS_EX_CONTROLPARENT As Integer = &H10000               ' 65536: The window itself contains child windows that should take part in dialog box navigation.
+      Public Const WS_EX_STATICEDGE As Integer = &H20000                  ' 131072: The window has a 3D border style for items that do not accept user input.
+      Public Const WS_EX_APPWINDOW As Integer = &H40000                   ' 262144: Forces a top-level window onto the taskbar when the window is visible.
+      Public Const WS_EX_LAYERED As Integer = &H80000                     ' 524288: The window is a layered window. Required for transparency/alpha effects.
+      Public Const WS_EX_NOINHERITLAYOUT As Integer = &H100000            ' 1048576: The window does not pass its window layout to its child windows.
+      Public Const WS_EX_NOREDIRECTIONBITMAP As Integer = &H200000        ' 2097152: The window does not render to a redirection surface. Use for Acrylic/Composition.
+      Public Const WS_EX_LAYOUTRTL As Integer = &H400000                  ' 4194304: If the shell language is Hebrew/Arabic, the horizontal origin is on the right edge.
+      Public Const WS_EX_COMPOSITED As Integer = &H2000000                ' 33554432: Paints all descendants of a window in bottom-to-top painting order using double-buffering.
+      Public Const WS_EX_NOACTIVATE As Integer = &H8000000                ' 134217728: A top-level window that does not become the foreground window when clicked.
 
       '--------------------------------------------------------------------------------------------------
       ' Get Window Long Styles
-
-      Public Const GWL_STYLE As Integer = -16
+      Public Const GWL_WNDPROC As Integer = &HFFFFFFFC                    ' -4: GetWindowLong index: the window procedure address.
+      Public Const GWL_HINSTANCE As Integer = &HFFFFFFFA                  ' -6: GetWindowLong index: the application instance handle.
+      Public Const GWL_HWNDPARENT As Integer = &HFFFFFFF8                 ' -8: GetWindowLong index: the owner window handle.
+      Public Const GWL_ID As Integer = &HFFFFFFF4                         ' -12: GetWindowLong index: the control identifier.
+      Public Const GWL_STYLE As Integer = &HFFFFFFF0                      ' -16: GetWindowLong index: the window styles.
+      Public Const GWL_EXSTYLE As Integer = &HFFFFFFEC                    ' -20: GetWindowLong index: the extended window styles.
+      Public Const GWL_USERDATA As Integer = &HFFFFFFEB                   ' -21: GetWindowLong index: the user data of the window.
 
    End Module
 

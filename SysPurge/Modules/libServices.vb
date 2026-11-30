@@ -72,6 +72,40 @@ Module libServices
 
 
    ''' <summary>
+   ''' True if the service is running or starting. False if it is stopped, stopping, paused or doesn't exist.
+   ''' </summary>
+   Friend Function IsServiceRunning(serviceName As String) As Boolean
+      Try
+         Using sc As New ServiceController(serviceName)
+            Return sc.Status = ServiceControllerStatus.Running OrElse sc.Status = ServiceControllerStatus.StartPending
+         End Using
+      Catch ex As Exception
+         Return False      ' service not installed / not accessible
+      End Try
+   End Function
+
+   ''' <summary>
+   ''' Stops the services that are running, in the given order, and returns the ones it stopped
+   ''' (pass that list to StartServices afterwards, so only those are started again).
+   ''' </summary>
+   Friend Function StopServices(ParamArray serviceNames() As String) As List(Of String)
+      Dim stopped As New List(Of String)
+      For Each name In serviceNames
+         If Not IsServiceRunning(name) Then Continue For
+         StopService(name)
+         stopped.Add(name)  ' even if the stop timed out: it was running, so it must be running afterwards
+      Next
+      Return stopped
+   End Function
+
+   ''' <summary>Starts the services in reverse order (the order StopServices stopped them, undone).</summary>
+   Friend Sub StartServices(serviceNames As IEnumerable(Of String))
+      For Each name In serviceNames.Reverse()
+         StartService(name)
+      Next
+   End Sub
+
+   ''' <summary>
    ''' Restarts the service by stopping it and then starting it. (default timeout: 10 seconds for each operation)
    ''' </summary>
    Friend Function RestartService(serviceName As String, Optional timeoutMilliseconds As Integer = 10000) As Boolean
