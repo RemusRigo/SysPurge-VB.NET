@@ -85,7 +85,42 @@ Public Class frmSysPurge
       nav.Add(New SideNav.Item With {.IsSeparator = True})
       nav.Add(New SideNav.Item With {.Key = "about", .Text = "About", .Glyph = ChrW(&HE946)})
 
+      AddFreedSpaceCard()
+
       ProcessOptions(frmFS)
+   End Sub
+
+   '-----------------------------------------------------------------------------------------------
+   ' Freed space card: sidebar, just above the elevation status; updated when a clean run completes
+   Private freedCard As GlassCard
+
+   Private Sub AddFreedSpaceCard()
+      freedCard = New GlassCard With {.Dock = DockStyle.Bottom, .Glyph = ChrW(&HEDA2), .Caption = "Space freed"}
+      freedCard.Height = freedCard.PreferredCardHeight()
+      sidebar.Controls.Add(freedCard)
+      ' Docking runs from the last control to the first: nav (Fill) must stay first, the card goes
+      ' right after it, so pnlStatus is docked to the bottom before the card (the card sits above it)
+      sidebar.Controls.SetChildIndex(freedCard, sidebar.Controls.GetChildIndex(nav) + 1)
+      UpdateFreedSpaceCard()
+      AddHandler SpaceStats.Changed, AddressOf SpaceStats_Changed
+   End Sub
+
+   Private Sub UpdateFreedSpaceCard()
+      freedCard.Value = FormatBytes(SpaceStats.SessionBytes)
+   End Sub
+
+   ' Raised when a clean run has completed (queued, so it also works if raised from another thread)
+   Private Sub SpaceStats_Changed()
+      If IsDisposed OrElse Not IsHandleCreated Then Return
+      Try
+         BeginInvoke(New Action(AddressOf UpdateFreedSpaceCard))
+      Catch ex As InvalidOperationException
+         ' the window is closing
+      End Try
+   End Sub
+
+   Private Sub frmSysPurge_FormClosed(sender As Object, e As FormClosedEventArgs) Handles Me.FormClosed
+      RemoveHandler SpaceStats.Changed, AddressOf SpaceStats_Changed
    End Sub
 
    Protected Overrides Sub OnHandleCreated(e As EventArgs)

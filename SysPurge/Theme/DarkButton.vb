@@ -7,7 +7,7 @@
 Imports System.Drawing.Drawing2D
 
 ''' <summary>
-''' Paints a standard Button as a rounded dark button: the violet pill when DarkSkin.IsPrimary, otherwise a dark grey one.
+''' Paints a standard Button as a rounded dark button: the blue pill (app icon blue) when DarkSkin.IsPrimary, otherwise a dark grey one.
 ''' Hover, pressed, focus and disabled states included.
 ''' </summary>
 Public NotInheritable Class DarkButton
@@ -50,8 +50,9 @@ Public NotInheritable Class DarkButton
          DarkUI.Box(g, r, 7, DarkUI.ButtonFill, Color.Empty)
          textColor = DarkUI.TextMuted
       ElseIf primary Then
-         Dim top = If(pressed, DarkUI.AccentDeep, If(hover, DarkUI.Blend(DarkUI.Accent, Color.White, 0.12F), DarkUI.Accent))
-         Using p = DarkUI.RoundedRect(r, 7), b As New LinearGradientBrush(RectangleF.Inflate(r, 1, 1), top, DarkUI.AccentDeep, 90.0F)
+         ' blue from the app icon, light at the top, deep at the bottom (like the icon)
+         Dim top = If(pressed, DarkUI.BrandDeep, If(hover, DarkUI.Blend(DarkUI.Brand, Color.White, 0.12F), DarkUI.Brand))
+         Using p = DarkUI.RoundedRect(r, 7), b As New LinearGradientBrush(RectangleF.Inflate(r, 1, 1), top, DarkUI.BrandDeep, 90.0F)
             g.FillPath(b, p)
          End Using
          textColor = Color.White
@@ -62,7 +63,7 @@ Public NotInheritable Class DarkButton
       End If
 
       If btn.Focused AndAlso btn.Enabled Then           ' keyboard focus ring
-         DarkUI.Box(g, RectangleF.Inflate(r, -2, -2), 6, Color.Empty, DarkUI.Blend(DarkUI.Accent, Color.White, 0.45F))
+         DarkUI.Box(g, RectangleF.Inflate(r, -2, -2), 6, Color.Empty, DarkUI.Blend(DarkUI.BrandLight, Color.White, 0.45F))
       End If
       DarkUI.DrawCentered(g, btn.Text, btn.Font, btn.ClientRectangle, textColor)
    End Sub

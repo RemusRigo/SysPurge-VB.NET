@@ -86,10 +86,8 @@ Friend Class ListViewDarkener
    Protected Overrides Sub WndProc(ByRef m As Message)
       If m.Msg = WM_REFLECT_NOTIFY AndAlso TryDrawGroupHeading(m) Then Return
       If m.Msg = WM_PAINT Then
-         Using updated = TakeUpdateRegion()
-            MyBase.WndProc(m)
-            HideColumnLines(updated)
-         End Using
+         MyBase.WndProc(m)
+         HideColumnLines()
          Return
       End If
       MyBase.WndProc(m)
@@ -119,10 +117,13 @@ Friend Class ListViewDarkener
    End Function
 
    ''' <summary>
-   ''' Paints the list background colour over the column boundaries (below the header), only in
-   ''' the area that was just repainted, and never over group headings (they span all columns).
+   ''' Paints the list background colour over the column boundaries (below the header), down the
+   ''' whole list, never over group headings (they span all columns).
+   ''' The theme draws these lines as part of the background. Covering the full height after every
+   ''' paint (not just the area Windows reported as updated) also removes lines left by a repaint
+   ''' that covered more than that area, e.g. while a clean updates the rows.
    ''' </summary>
-   Private Sub HideColumnLines(updated As Region)
+   Private Sub HideColumnLines()
       If lv.View <> View.Details OrElse lv.Columns.Count = 0 Then Return
       Dim top = 0
       Dim header = DarkUI.HeaderHandle(lv)
@@ -131,53 +132,32 @@ Friend Class ListViewDarkener
          GetWindowRect(header, hr)
          top = hr.Bottom - hr.Top
       End If
-      If GroupIdProperty IsNot Nothing Then
-         For Each grp As ListViewGroup In lv.Groups
-            ' empty groups are hidden, but still report a heading rectangle: skip them
-            If grp.Items.Count = 0 Then Continue For
-            ' exact heading rectangle of the group (LVM_GETGROUPRECT, LVGGR_HEADER)
-            Const LVM_GETGROUPRECT As Integer = &H1062
-            Dim gr As New RECT With {.Top = 1}
-            If SendMessageRect(lv.Handle, LVM_GETGROUPRECT, New IntPtr(CInt(GroupIdProperty.GetValue(grp, Nothing))), gr) <> IntPtr.Zero Then
-               updated.Exclude(Rectangle.FromLTRB(gr.Left, gr.Top, gr.Right, gr.Bottom))
-            End If
-         Next
-      End If
-      Dim x = -GetScrollPos(lv.Handle, 0)      ' SB_HORZ
-      Using g = Graphics.FromHwnd(lv.Handle), b As New SolidBrush(lv.BackColor)
-         g.Clip = updated
-         For Each col In lv.Columns.Cast(Of ColumnHeader)().OrderBy(Function(c) c.DisplayIndex)
-            x += col.Width
-            g.FillRectangle(b, x - 2, top, 3, lv.ClientSize.Height - top)
-         Next
+      Using area As New Region(New Rectangle(0, top, lv.ClientSize.Width, Math.Max(0, lv.ClientSize.Height - top)))
+         If GroupIdProperty IsNot Nothing Then
+            For Each grp As ListViewGroup In lv.Groups
+               ' empty groups are hidden, but still report a heading rectangle: skip them
+               If grp.Items.Count = 0 Then Continue For
+               ' exact heading rectangle of the group (LVM_GETGROUPRECT, LVGGR_HEADER)
+               Const LVM_GETGROUPRECT As Integer = &H1062
+               Dim gr As New RECT With {.Top = 1}
+               If SendMessageRect(lv.Handle, LVM_GETGROUPRECT, New IntPtr(CInt(GroupIdProperty.GetValue(grp, Nothing))), gr) <> IntPtr.Zero Then
+                  area.Exclude(Rectangle.FromLTRB(gr.Left, gr.Top, gr.Right, gr.Bottom))
+               End If
+            Next
+         End If
+         Dim x = -GetScrollPos(lv.Handle, 0)      ' SB_HORZ
+         Using g = Graphics.FromHwnd(lv.Handle), b As New SolidBrush(lv.BackColor)
+            g.Clip = area
+            For Each col In lv.Columns.Cast(Of ColumnHeader)().OrderBy(Function(c) c.DisplayIndex)
+               x += col.Width
+               g.FillRectangle(b, x - 2, top, 3, lv.ClientSize.Height - top)
+            Next
+         End Using
       End Using
    End Sub
 
    <DllImport("user32.dll", EntryPoint:="SendMessageW")>
    Private Shared Function SendMessageRect(hWnd As IntPtr, msg As Integer, wParam As IntPtr, ByRef r As RECT) As IntPtr
-   End Function
-
-   <DllImport("user32.dll")>
-   Private Shared Function GetUpdateRgn(hWnd As IntPtr, hRgn As IntPtr, bErase As Boolean) As Integer
-   End Function
-
-   <DllImport("gdi32.dll")>
-   Private Shared Function CreateRectRgn(l As Integer, t As Integer, r As Integer, b As Integer) As IntPtr
-   End Function
-
-   <DllImport("gdi32.dll")>
-   Private Shared Function DeleteObject(h As IntPtr) As Boolean
-   End Function
-
-   ''' <summary>The region about to be repainted (read before WM_PAINT validates it).</summary>
-   Private Function TakeUpdateRegion() As Region
-      Dim hrgn = CreateRectRgn(0, 0, 0, 0)
-      Try
-         GetUpdateRgn(lv.Handle, hrgn, False)
-         Return Region.FromHrgn(hrgn)
-      Finally
-         DeleteObject(hrgn)
-      End Try
    End Function
 
 End Class

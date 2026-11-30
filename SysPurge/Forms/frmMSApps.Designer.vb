@@ -22,7 +22,6 @@ Partial Class frmMSApps
    'Do not modify it using the code editor.
    <System.Diagnostics.DebuggerStepThrough()>
    Private Sub InitializeComponent()
-      Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(frmMSApps))
       lvMSApps = New SPListView()
       pnlBottom = New Panel()
       lblCounter = New Label()
@@ -79,10 +78,10 @@ Partial Class frmMSApps
       ClientSize = New Size(808, 370)
       Controls.Add(pnlBottom)
       Controls.Add(lvMSApps)
-      Icon = CType(resources.GetObject("$this.Icon"), Icon)
       Margin = New Padding(4, 3, 4, 3)
       Name = "frmMSApps"
-      Text = "SysPurge"
+      ShowIcon = False
+      Text = "MSApps"
       pnlBottom.ResumeLayout(False)
       pnlBottom.PerformLayout()
       ResumeLayout(False)

@@ -72,7 +72,7 @@ Module Tasks
          lv.Invalidate(item.SubItems(3).Bounds)             ' repaint ONLY the progress cell
       End If
 
-      If p >= 100 Then ResizeListViewColumns(lv)
+      If p >= 100 Then ResizeListViewColumns(lv, True)       ' all columns: the Deleted text must fit
    End Sub
 
    '-----------------------------------------------------------------------------------------------
@@ -121,6 +121,7 @@ Module Tasks
          total = TaskCleanFolders(lv, item, {t.Path}, t.Mask, t.Recursive, t.DeleteFolders, t.IncludeParent, total, token)
       Next
       SetTaskProgressBytes(lv, item, total, 100)
+      SpaceStats.Add(total)
    End Sub
 
    '-----------------------------------------------------------------------------------------------
@@ -370,7 +371,9 @@ Module Tasks
       Dim sizeAfter, countAfter As Long
       GetRecycleBinInfo(sizeAfter, countAfter)
 
-      SetTaskProgressBytes(lv, item, Math.Max(0, sizeBefore - sizeAfter), 100)
+      Dim freed As Long = Math.Max(0, sizeBefore - sizeAfter)
+      SetTaskProgressBytes(lv, item, freed, 100)
+      SpaceStats.Add(freed)
    End Sub
 
 End Module

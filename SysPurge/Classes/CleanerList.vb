@@ -273,6 +273,9 @@ Friend Class CleanerList
          runCts = Nothing
       End Try
 
+      ' The run has completed (or was stopped): now update the freed space card
+      SpaceStats.NotifyChanged()
+
       ' Refresh the Size column with what is left
       StartSizeScan()
    End Function

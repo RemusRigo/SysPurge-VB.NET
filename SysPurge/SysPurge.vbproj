@@ -2,7 +2,7 @@
 
 <PropertyGroup>
    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-   <ApplicationIcon>Res\Icon01.ico</ApplicationIcon>
+   <ApplicationIcon>Res\SysPurge.ico</ApplicationIcon>
    <ImportedNamespaces>System.Data=False,System.Drawing=False,System.ServiceProcess=False,System.Windows.Forms=False,Microsoft.VisualBasic=True,System=True,System.Collections=True,System.Collections.Generic=True,System.Diagnostics=True,System.Linq=True,System.Xml.Linq=True,System.Threading.Tasks=True,SysPurge=True</ImportedNamespaces>  
    <MyType>WindowsForms</MyType>
    <OutputType>WinExe</OutputType>
@@ -40,7 +40,7 @@
 </ItemGroup>
 
 <ItemGroup>
-   <Content Include="Res\Icon01.ico" />
+   <Content Include="Res\SysPurge.ico" />
 </ItemGroup>
 
 <ItemGroup>
@@ -48,9 +48,7 @@
    <Compile Update="Forms\frmApps.vb">
      <SubType>Form</SubType>
    </Compile>
-   <Compile Update="Forms\frmMSApps.vb">
-     <SubType>Form</SubType>
-   </Compile>
+   <Compile Update="Forms\frmMSApps.vb" />
    <Compile Update="My Project\Application.Designer.vb">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>

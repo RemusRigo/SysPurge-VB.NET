@@ -4,7 +4,7 @@
 '       v1.0.20261130
 '
 '    DarkDialog.Ask(owner, title, message, primaryText, secondaryText)
-'       primary   (violet)  -> DialogResult.OK
+'       primary   (blue)    -> DialogResult.OK
 '       secondary (grey)    -> DialogResult.Cancel (also Esc and the window's X); has the focus,
 '                              so an accidental Enter/Esc never triggers the primary action
 '--------------------------------------------------------------------------------------------------

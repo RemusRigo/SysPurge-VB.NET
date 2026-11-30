@@ -14,7 +14,7 @@
 '''       Label  lblCounter  : becomes "N items · M selected" (or any Label with Tag = "counter")
 '''       Button(s)          : drawn as rounded dark buttons, right-aligned in designer order
 '''                            (left-to-right by X). btnClean, or any Button with Tag = "primary",
-'''                            is the violet pill. The designer's Text is kept.
+'''                            is the blue pill. The designer's Text is kept.
 ''' To add a button: drop it into pnlBottom, set its Text, handle its Click. Nothing else.
 ''' </summary>
 Public NotInheritable Class DarkSkin
@@ -65,7 +65,7 @@ Public NotInheritable Class DarkSkin
       Return TagIs(lbl, "counter") OrElse lbl.Name = "lblCounter"
    End Function
 
-   ''' <summary>True for the violet button: Tag = "primary", or named btnClean (with no other Tag).</summary>
+   ''' <summary>True for the blue (primary) button: Tag = "primary", or named btnClean (with no other Tag).</summary>
    Friend Shared Function IsPrimary(btn As Button) As Boolean
       Return TagIs(btn, "primary") OrElse (btn.Tag Is Nothing AndAlso btn.Name = "btnClean")
    End Function

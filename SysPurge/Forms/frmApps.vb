@@ -1,7 +1,7 @@
 ﻿'--------------------------------------------------------------------------------------------------
 ' SysPurge: frmApps.vb - Clean Known/Installed Applications
 '    © 2026 Remus Rigo
-'       v1.2.20261120
+'       v1.2.20261130
 '--------------------------------------------------------------------------------------------------
 
 Imports System.IO
@@ -15,6 +15,7 @@ Public Class frmApps
    '-----------------------------------------------------------------------------------------------
    ' Build Options
    Public Sub BuildOptions()
+      Dim SystemDrive As String = Environment.GetEnvironmentVariable("SystemDrive") ' c:\
       Dim appData As String = Environment.GetEnvironmentVariable("AppData")
       Dim localAppData As String = Environment.GetEnvironmentVariable("LocalAppData")
       Dim userProfile As String = Environment.GetEnvironmentVariable("USERPROFILE")
@@ -41,7 +42,11 @@ Public Class frmApps
             '-------------------------------------------------------------
             cl.AddGroup("AMD")
 
-            cl.AddItem("DirectX Shader Cache", True, New CleanTarget(Path.Combine(localAppData, "AMD\DXCache"), "*.*", True, True, True))
+            cl.AddItem("Temp install folder", True, New CleanTarget(Path.Combine(SystemDrive, "AMD"), "*.*", True, True, True))
+            cl.AddItem("DirectX 9 Shader Cache", True, New CleanTarget(Path.Combine(localAppData, "AMD\DX9Cache"), "*.*", True, True, True))
+            cl.AddItem("DirectX 10/11/12 Shader Cache", True, New CleanTarget(Path.Combine(localAppData, "AMD\DXCache"), "*.*", True, True, True))
+            cl.AddItem("OpenGL Shader Cache", True, New CleanTarget(Path.Combine(localAppData, "AMD\GLCache"), "*.*", True, True, True))
+            cl.AddItem("Vulkan Shader Cache", True, New CleanTarget(Path.Combine(localAppData, "AMD\VkCache"), "*.*", True, True, True))
 
             '-------------------------------------------------------------
             cl.AddGroup("AnythingLLM")
@@ -51,9 +56,13 @@ Public Class frmApps
             '-------------------------------------------------------------
             cl.AddGroup("Claude")
 
-            cl.AddItem("All data (Current User)", True,
+            cl.AddItem("All data (Current User)", False,
                New CleanTarget(Path.Combine(userProfile, ".claude"), "*.*", True, True, True),
                New CleanTarget(userProfile, ".claude.json", False, False))
+            cl.AddItem("Cache", True, New CleanTarget(Path.Combine(userProfile, ".claude\cache"), "*.*", True, True, True))
+            cl.AddItem("History", False,
+               New CleanTarget(Path.Combine(userProfile, ".claude\file-history"), "*.*", True, True, True),
+               New CleanTarget(userProfile, ".claude\history.jsonl", False, False))
 
             '-------------------------------------------------------------
             cl.AddGroup("Google")
@@ -64,17 +73,13 @@ Public Class frmApps
             '-------------------------------------------------------------
             cl.AddGroup("Google Chrome")
 
+            cl.AddItem("Cache", True, New CleanTarget(Path.Combine(localAppData, "Google\Chrome\User Data\Default\Cache"), "*.*", False, False))
             cl.AddItem("Crash Reports", True, New CleanTarget(Path.Combine(localAppData, "Google\Chrome\User Data\Crashpad\reports"), "*.log", False, False))
-
-            '-------------------------------------------------------------
-            cl.AddGroup("Java")
-
-            cl.AddItem("cache", True, New CleanTarget(Path.Combine(appData, "Sun\Java\Deployment\cache"), "*.*", False, False))
 
             '-------------------------------------------------------------
             cl.AddGroup("Llama")
 
-            cl.AddItem("UserProfile all data", True, New CleanTarget(Path.Combine(userProfile, ".llamafile"), "*.*", True, True, True))
+            cl.AddItem("All data (Current User)", False, New CleanTarget(Path.Combine(userProfile, ".llamafile"), "*.*", True, True, True))
 
             '-------------------------------------------------------------
             cl.AddGroup("Media Player Classic")
@@ -89,7 +94,8 @@ Public Class frmApps
             '-------------------------------------------------------------
             cl.AddGroup("Ollama")
 
-            cl.AddItem("UserProfile all data", True, New CleanTarget(Path.Combine(userProfile, ".ollama"), "*.*", True, True, True))
+            cl.AddItem("All data (Current User)", False, New CleanTarget(Path.Combine(userProfile, ".ollama"), "*.*", True, True, True))
+            cl.AddItem("Cache", True, New CleanTarget(Path.Combine(userProfile, ".ollama\cache"), "*.*", True, True, True))
 
             '-------------------------------------------------------------
             cl.AddGroup("privacy.sexy")
@@ -103,6 +109,13 @@ Public Class frmApps
             cl.AddItem("appcache", True, steamFolders("appcache").Concat({New CleanTarget(Path.Combine(localAppData, "Steam\htmlcache"))}).ToArray())
             cl.AddItem("Dumps", True, steamFolders("Dumps"))
             cl.AddItem("Traces", True, steamFolders("Traces"))
+
+            '-------------------------------------------------------------
+            cl.AddGroup("Sun Java")
+
+            cl.AddItem("cache", True, New CleanTarget(Path.Combine(appData, "Sun\Java\Deployment\cache"), "*.*", False, False))
+
+
          End Sub)
    End Sub
 

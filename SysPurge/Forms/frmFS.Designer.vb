@@ -22,7 +22,6 @@ Partial Class frmFS
    'Do not modify it using the code editor.
    <System.Diagnostics.DebuggerStepThrough()>
    Private Sub InitializeComponent()
-      Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(frmFS))
       lvFS = New SPListView()
       pnlBottom = New Panel()
       lblCounter = New Label()
@@ -79,10 +78,10 @@ Partial Class frmFS
       ClientSize = New Size(808, 370)
       Controls.Add(pnlBottom)
       Controls.Add(lvFS)
-      Icon = CType(resources.GetObject("$this.Icon"), Icon)
       Margin = New Padding(4, 3, 4, 3)
       Name = "frmFS"
-      Text = "SysPurge"
+      ShowIcon = False
+      Text = "FileSystem"
       pnlBottom.ResumeLayout(False)
       pnlBottom.PerformLayout()
       ResumeLayout(False)

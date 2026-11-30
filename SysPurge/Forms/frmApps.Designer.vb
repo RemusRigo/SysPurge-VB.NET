@@ -22,11 +22,10 @@ Partial Class frmApps
    'Do not modify it using the code editor.
    <System.Diagnostics.DebuggerStepThrough()>
    Private Sub InitializeComponent()
-      Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(frmApps))
       lvApps = New SPListView()
       pnlBottom = New Panel()
-      btnClean = New Button()
       lblCounter = New Label()
+      btnClean = New Button()
       pnlBottom.SuspendLayout()
       SuspendLayout()
       ' 
@@ -53,15 +52,6 @@ Partial Class frmApps
       pnlBottom.Size = New Size(808, 37)
       pnlBottom.TabIndex = 1
       ' 
-      ' btnClean
-      ' 
-      btnClean.Location = New Point(694, 11)
-      btnClean.Name = "btnClean"
-      btnClean.Size = New Size(111, 23)
-      btnClean.TabIndex = 0
-      btnClean.Text = "Clean selected"
-      btnClean.UseVisualStyleBackColor = True
-      ' 
       ' lblCounter
       ' 
       lblCounter.AutoSize = True
@@ -71,6 +61,15 @@ Partial Class frmApps
       lblCounter.TabIndex = 1
       lblCounter.Text = "N items * M selected"
       ' 
+      ' btnClean
+      ' 
+      btnClean.Location = New Point(694, 11)
+      btnClean.Name = "btnClean"
+      btnClean.Size = New Size(111, 23)
+      btnClean.TabIndex = 0
+      btnClean.Text = "Clean selected"
+      btnClean.UseVisualStyleBackColor = True
+      ' 
       ' frmApps
       ' 
       AutoScaleDimensions = New SizeF(7F, 15F)
@@ -78,10 +77,10 @@ Partial Class frmApps
       ClientSize = New Size(808, 370)
       Controls.Add(pnlBottom)
       Controls.Add(lvApps)
-      Icon = CType(resources.GetObject("$this.Icon"), Icon)
       Margin = New Padding(4, 3, 4, 3)
       Name = "frmApps"
-      Text = "SysPurge"
+      ShowIcon = False
+      Text = "Apps"
       pnlBottom.ResumeLayout(False)
       pnlBottom.PerformLayout()
       ResumeLayout(False)

@@ -34,6 +34,11 @@ Public NotInheritable Class DarkUI
    Public Shared ReadOnly Success As Color = Color.FromArgb(52, 199, 112)
    Public Shared ReadOnly Warning As Color = Color.FromArgb(240, 170, 60)
 
+   ' Brand blue, from the app icon (Res\Icon01.ico: top, middle and bottom of its gradient)
+   Public Shared ReadOnly BrandLight As Color = Color.FromArgb(86, 167, 243)
+   Public Shared ReadOnly Brand As Color = Color.FromArgb(39, 114, 212)
+   Public Shared ReadOnly BrandDeep As Color = Color.FromArgb(21, 73, 180)
+
    Public Const IconFontName As String = "Segoe MDL2 Assets"
 
    ' Fonts: Windows 11's Segoe UI Variable when installed, Segoe UI otherwise

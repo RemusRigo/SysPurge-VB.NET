@@ -14,11 +14,16 @@ Module modListView
    Public Sub ResizeListViewColumns(lv As ListView, Optional autoSizeAllCollumns As Boolean = False)
       Dim w As Integer
 
-      ' Setting column width to -1 in WinForms ListView auto-sizes the column
+      ' Width -1 sizes a column to its values; Size and Deleted can then be narrower than their
+      ' header text (e.g. "0 B"), so they never go below the header width
       lv.Columns(0).Width = -1
       If autoSizeAllCollumns Then
-         lv.Columns(1).Width = -1
-         lv.Columns(2).Width = -1
+         For i = 1 To 2
+            Dim col = lv.Columns(i)
+            col.Width = -1
+            Dim headerWidth = TextRenderer.MeasureText(col.Text, lv.Font).Width + 16   ' + header padding
+            If col.Width < headerWidth Then col.Width = headerWidth
+         Next
       End If
 
       ' Retrieve column widths via P/Invoke
